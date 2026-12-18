@@ -1,0 +1,4903 @@
+{
+ "source": {
+  "repo": "OpenCTI-Platform/opencti",
+  "commit": "86e2f9e"
+ },
+ "types": [
+  {
+   "name": "AI-Prompt",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Administrative-Area",
+   "kind": "entity",
+   "parents": [
+    "Location"
+   ],
+   "container": false
+  },
+  {
+   "name": "Artifact",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Attack-Pattern",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Autonomous-System",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Bank-Account",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Campaign",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Case-Incident",
+   "kind": "entity",
+   "parents": [
+    "Case",
+    "Container"
+   ],
+   "container": true
+  },
+  {
+   "name": "Case-Rfi",
+   "kind": "entity",
+   "parents": [
+    "Case",
+    "Container"
+   ],
+   "container": true
+  },
+  {
+   "name": "Case-Rft",
+   "kind": "entity",
+   "parents": [
+    "Case",
+    "Container"
+   ],
+   "container": true
+  },
+  {
+   "name": "Channel",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "City",
+   "kind": "entity",
+   "parents": [
+    "Location"
+   ],
+   "container": false
+  },
+  {
+   "name": "Country",
+   "kind": "entity",
+   "parents": [
+    "Location"
+   ],
+   "container": false
+  },
+  {
+   "name": "Course-Of-Action",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Credential",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Cryptocurrency-Wallet",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Cryptographic-Key",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Data-Component",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Data-Source",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Directory",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Domain-Name",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Email-Addr",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Email-Message",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Email-Mime-Part-Type",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Event",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Feedback",
+   "kind": "entity",
+   "parents": [
+    "Case",
+    "Container"
+   ],
+   "container": true
+  },
+  {
+   "name": "Grouping",
+   "kind": "entity",
+   "parents": [
+    "Container"
+   ],
+   "container": true
+  },
+  {
+   "name": "Hostname",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "ICCID",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "IMEI",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "IMSI",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "IPv4-Addr",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "IPv6-Addr",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Incident",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Indicator",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Individual",
+   "kind": "entity",
+   "parents": [
+    "Identity"
+   ],
+   "container": false
+  },
+  {
+   "name": "Infrastructure",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Intrusion-Set",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Language",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Mac-Addr",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Malware",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Malware-Analysis",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Media-Content",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Mutex",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Narrative",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Network-Traffic",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Note",
+   "kind": "entity",
+   "parents": [
+    "Container"
+   ],
+   "container": true
+  },
+  {
+   "name": "Observed-Data",
+   "kind": "entity",
+   "parents": [
+    "Container"
+   ],
+   "container": true
+  },
+  {
+   "name": "Opinion",
+   "kind": "entity",
+   "parents": [
+    "Container"
+   ],
+   "container": true
+  },
+  {
+   "name": "Organization",
+   "kind": "entity",
+   "parents": [
+    "Identity"
+   ],
+   "container": false
+  },
+  {
+   "name": "Payment-Card",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Persona",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Phone-Number",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Position",
+   "kind": "entity",
+   "parents": [
+    "Location"
+   ],
+   "container": false
+  },
+  {
+   "name": "Process",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Region",
+   "kind": "entity",
+   "parents": [
+    "Location"
+   ],
+   "container": false
+  },
+  {
+   "name": "Report",
+   "kind": "entity",
+   "parents": [
+    "Container"
+   ],
+   "container": true
+  },
+  {
+   "name": "SSH-Key",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Sector",
+   "kind": "entity",
+   "parents": [
+    "Identity"
+   ],
+   "container": false
+  },
+  {
+   "name": "Security-Coverage",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Security-Coverage-Result",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "SecurityPlatform",
+   "kind": "entity",
+   "parents": [
+    "Identity"
+   ],
+   "container": false
+  },
+  {
+   "name": "Software",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "StixFile",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "System",
+   "kind": "entity",
+   "parents": [
+    "Identity"
+   ],
+   "container": false
+  },
+  {
+   "name": "Task",
+   "kind": "entity",
+   "parents": [
+    "Container"
+   ],
+   "container": true
+  },
+  {
+   "name": "Text",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Threat-Actor-Group",
+   "kind": "entity",
+   "parents": [
+    "Threat-Actor"
+   ],
+   "container": false
+  },
+  {
+   "name": "Threat-Actor-Individual",
+   "kind": "entity",
+   "parents": [
+    "Threat-Actor"
+   ],
+   "container": false
+  },
+  {
+   "name": "Tool",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Tracking-Number",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Url",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "User-Account",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "User-Agent",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Vulnerability",
+   "kind": "entity",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Windows-Registry-Key",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "Windows-Registry-Value-Type",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  },
+  {
+   "name": "X509-Certificate",
+   "kind": "observable",
+   "parents": [],
+   "container": false
+  }
+ ],
+ "relationships": [
+  {
+   "from": "Administrative-Area",
+   "rel": "derived-from",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Administrative-Area",
+   "rel": "located-at",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Administrative-Area",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "AI-Prompt",
+   "rel": "targets",
+   "to": "Software",
+   "origin": "extended"
+  },
+  {
+   "from": "Artifact",
+   "rel": "communicates-with",
+   "to": "Domain-Name",
+   "origin": "extended"
+  },
+  {
+   "from": "Artifact",
+   "rel": "communicates-with",
+   "to": "IPv4-Addr",
+   "origin": "extended"
+  },
+  {
+   "from": "Artifact",
+   "rel": "communicates-with",
+   "to": "IPv6-Addr",
+   "origin": "extended"
+  },
+  {
+   "from": "Artifact",
+   "rel": "derived-from",
+   "to": "Artifact",
+   "origin": "built-in"
+  },
+  {
+   "from": "Artifact",
+   "rel": "interpreted-by",
+   "to": "Artifact",
+   "origin": "extended"
+  },
+  {
+   "from": "Artifact",
+   "rel": "interpreted-by",
+   "to": "StixFile",
+   "origin": "extended"
+  },
+  {
+   "from": "Artifact",
+   "rel": "uses",
+   "to": "Attack-Pattern",
+   "origin": "extended"
+  },
+  {
+   "from": "Artifact",
+   "rel": "uses",
+   "to": "Narrative",
+   "origin": "extended"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "delivers",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "derived-from",
+   "to": "Attack-Pattern",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "subtechnique-of",
+   "to": "Attack-Pattern",
+   "origin": "new"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "targets",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "targets",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "targets",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "targets",
+   "to": "Event",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "targets",
+   "to": "Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "targets",
+   "to": "Organization",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "targets",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "targets",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "targets",
+   "to": "Sector",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "targets",
+   "to": "System",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "targets",
+   "to": "Vulnerability",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "uses",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Attack-Pattern",
+   "rel": "uses",
+   "to": "Tool",
+   "origin": "built-in"
+  },
+  {
+   "from": "Bank-Account",
+   "rel": "transferred-to",
+   "to": "Bank-Account",
+   "origin": "extended"
+  },
+  {
+   "from": "Campaign",
+   "rel": "attributed-to",
+   "to": "Intrusion-Set",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "attributed-to",
+   "to": "Threat-Actor-Group",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "attributed-to",
+   "to": "Threat-Actor-Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "compromises",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "derived-from",
+   "to": "Campaign",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "originates-from",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "originates-from",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "originates-from",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "originates-from",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "originates-from",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "targets",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "targets",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "targets",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "targets",
+   "to": "Event",
+   "origin": "extended"
+  },
+  {
+   "from": "Campaign",
+   "rel": "targets",
+   "to": "Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "targets",
+   "to": "Organization",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "targets",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "targets",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "targets",
+   "to": "Sector",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "targets",
+   "to": "System",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "targets",
+   "to": "Vulnerability",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "uses",
+   "to": "Attack-Pattern",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "uses",
+   "to": "Channel",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "uses",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "uses",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "uses",
+   "to": "Narrative",
+   "origin": "built-in"
+  },
+  {
+   "from": "Campaign",
+   "rel": "uses",
+   "to": "Tool",
+   "origin": "built-in"
+  },
+  {
+   "from": "Channel",
+   "rel": "amplifies",
+   "to": "Channel",
+   "origin": "new"
+  },
+  {
+   "from": "Channel",
+   "rel": "amplifies",
+   "to": "Media-Content",
+   "origin": "new"
+  },
+  {
+   "from": "Channel",
+   "rel": "belongs-to",
+   "to": "Individual",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "belongs-to",
+   "to": "Intrusion-Set",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "belongs-to",
+   "to": "Organization",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "belongs-to",
+   "to": "Threat-Actor-Group",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "belongs-to",
+   "to": "Threat-Actor-Individual",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "belongs-to",
+   "to": "User-Account",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "delivers",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Channel",
+   "rel": "derived-from",
+   "to": "Channel",
+   "origin": "built-in"
+  },
+  {
+   "from": "Channel",
+   "rel": "drops",
+   "to": "Malware",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "publishes",
+   "to": "Domain-Name",
+   "origin": "new"
+  },
+  {
+   "from": "Channel",
+   "rel": "publishes",
+   "to": "Hostname",
+   "origin": "new"
+  },
+  {
+   "from": "Channel",
+   "rel": "publishes",
+   "to": "Media-Content",
+   "origin": "new"
+  },
+  {
+   "from": "Channel",
+   "rel": "publishes",
+   "to": "StixFile",
+   "origin": "new"
+  },
+  {
+   "from": "Channel",
+   "rel": "publishes",
+   "to": "Text",
+   "origin": "new"
+  },
+  {
+   "from": "Channel",
+   "rel": "publishes",
+   "to": "Url",
+   "origin": "new"
+  },
+  {
+   "from": "Channel",
+   "rel": "targets",
+   "to": "City",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "targets",
+   "to": "Country",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "targets",
+   "to": "Event",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "targets",
+   "to": "Individual",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "targets",
+   "to": "Organization",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "targets",
+   "to": "Position",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "targets",
+   "to": "Region",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "targets",
+   "to": "Sector",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "targets",
+   "to": "Vulnerability",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "uses",
+   "to": "Attack-Pattern",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "uses",
+   "to": "Infrastructure",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "uses",
+   "to": "Language",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "uses",
+   "to": "Malware",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "uses",
+   "to": "Narrative",
+   "origin": "extended"
+  },
+  {
+   "from": "Channel",
+   "rel": "uses",
+   "to": "Tool",
+   "origin": "extended"
+  },
+  {
+   "from": "City",
+   "rel": "derived-from",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "City",
+   "rel": "located-at",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "City",
+   "rel": "located-at",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "City",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Country",
+   "rel": "derived-from",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Country",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Course-Of-Action",
+   "rel": "derived-from",
+   "to": "Course-Of-Action",
+   "origin": "built-in"
+  },
+  {
+   "from": "Course-Of-Action",
+   "rel": "investigates",
+   "to": "Indicator",
+   "origin": "built-in"
+  },
+  {
+   "from": "Course-Of-Action",
+   "rel": "mitigates",
+   "to": "Attack-Pattern",
+   "origin": "built-in"
+  },
+  {
+   "from": "Course-Of-Action",
+   "rel": "mitigates",
+   "to": "Indicator",
+   "origin": "built-in"
+  },
+  {
+   "from": "Course-Of-Action",
+   "rel": "mitigates",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Course-Of-Action",
+   "rel": "mitigates",
+   "to": "Tool",
+   "origin": "built-in"
+  },
+  {
+   "from": "Course-Of-Action",
+   "rel": "mitigates",
+   "to": "Vulnerability",
+   "origin": "built-in"
+  },
+  {
+   "from": "Course-Of-Action",
+   "rel": "remediates",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Course-Of-Action",
+   "rel": "remediates",
+   "to": "Vulnerability",
+   "origin": "built-in"
+  },
+  {
+   "from": "Data-Component",
+   "rel": "derived-from",
+   "to": "Data-Component",
+   "origin": "built-in"
+  },
+  {
+   "from": "Data-Component",
+   "rel": "detects",
+   "to": "Attack-Pattern",
+   "origin": "extended"
+  },
+  {
+   "from": "Data-Source",
+   "rel": "derived-from",
+   "to": "Data-Source",
+   "origin": "built-in"
+  },
+  {
+   "from": "Domain-Name",
+   "rel": "belongs-to",
+   "to": "Individual",
+   "origin": "extended"
+  },
+  {
+   "from": "Domain-Name",
+   "rel": "belongs-to",
+   "to": "Organization",
+   "origin": "extended"
+  },
+  {
+   "from": "Domain-Name",
+   "rel": "derived-from",
+   "to": "Domain-Name",
+   "origin": "built-in"
+  },
+  {
+   "from": "Domain-Name",
+   "rel": "derived-from",
+   "to": "Hostname",
+   "origin": "built-in"
+  },
+  {
+   "from": "Domain-Name",
+   "rel": "resolves-to",
+   "to": "Domain-Name",
+   "origin": "built-in"
+  },
+  {
+   "from": "Domain-Name",
+   "rel": "resolves-to",
+   "to": "Hostname",
+   "origin": "built-in"
+  },
+  {
+   "from": "Domain-Name",
+   "rel": "resolves-to",
+   "to": "IPv4-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "Domain-Name",
+   "rel": "resolves-to",
+   "to": "IPv6-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "Domain-Name",
+   "rel": "uses",
+   "to": "Narrative",
+   "origin": "extended"
+  },
+  {
+   "from": "Event",
+   "rel": "derived-from",
+   "to": "Event",
+   "origin": "built-in"
+  },
+  {
+   "from": "Event",
+   "rel": "located-at",
+   "to": "City",
+   "origin": "extended"
+  },
+  {
+   "from": "Event",
+   "rel": "located-at",
+   "to": "Country",
+   "origin": "extended"
+  },
+  {
+   "from": "Event",
+   "rel": "located-at",
+   "to": "Position",
+   "origin": "extended"
+  },
+  {
+   "from": "Event",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "extended"
+  },
+  {
+   "from": "Grouping",
+   "rel": "derived-from",
+   "to": "Grouping",
+   "origin": "built-in"
+  },
+  {
+   "from": "Hostname",
+   "rel": "communicates-with",
+   "to": "Domain-Name",
+   "origin": "extended"
+  },
+  {
+   "from": "Hostname",
+   "rel": "communicates-with",
+   "to": "IPv4-Addr",
+   "origin": "extended"
+  },
+  {
+   "from": "Hostname",
+   "rel": "communicates-with",
+   "to": "IPv6-Addr",
+   "origin": "extended"
+  },
+  {
+   "from": "Hostname",
+   "rel": "derived-from",
+   "to": "Hostname",
+   "origin": "built-in"
+  },
+  {
+   "from": "Hostname",
+   "rel": "drops",
+   "to": "Artifact",
+   "origin": "extended"
+  },
+  {
+   "from": "Hostname",
+   "rel": "drops",
+   "to": "StixFile",
+   "origin": "extended"
+  },
+  {
+   "from": "Hostname",
+   "rel": "resolves-to",
+   "to": "Domain-Name",
+   "origin": "extended"
+  },
+  {
+   "from": "Hostname",
+   "rel": "resolves-to",
+   "to": "IPv4-Addr",
+   "origin": "extended"
+  },
+  {
+   "from": "Hostname",
+   "rel": "resolves-to",
+   "to": "IPv6-Addr",
+   "origin": "extended"
+  },
+  {
+   "from": "Hostname",
+   "rel": "uses",
+   "to": "Attack-Pattern",
+   "origin": "extended"
+  },
+  {
+   "from": "ICCID",
+   "rel": "has",
+   "to": "IMSI",
+   "origin": "built-in"
+  },
+  {
+   "from": "ICCID",
+   "rel": "resolves-to",
+   "to": "Phone-Number",
+   "origin": "built-in"
+  },
+  {
+   "from": "ICCID",
+   "rel": "uses",
+   "to": "IMEI",
+   "origin": "built-in"
+  },
+  {
+   "from": "IMEI",
+   "rel": "has",
+   "to": "Mac-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "IMEI",
+   "rel": "uses",
+   "to": "ICCID",
+   "origin": "built-in"
+  },
+  {
+   "from": "IMEI",
+   "rel": "uses",
+   "to": "IMSI",
+   "origin": "built-in"
+  },
+  {
+   "from": "IMSI",
+   "rel": "has",
+   "to": "ICCID",
+   "origin": "built-in"
+  },
+  {
+   "from": "IMSI",
+   "rel": "uses",
+   "to": "IMEI",
+   "origin": "built-in"
+  },
+  {
+   "from": "IMSI",
+   "rel": "uses",
+   "to": "Phone-Number",
+   "origin": "built-in"
+  },
+  {
+   "from": "Incident",
+   "rel": "attributed-to",
+   "to": "Campaign",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "attributed-to",
+   "to": "Intrusion-Set",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "attributed-to",
+   "to": "Threat-Actor-Group",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "attributed-to",
+   "to": "Threat-Actor-Individual",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "compromises",
+   "to": "Infrastructure",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "derived-from",
+   "to": "Incident",
+   "origin": "built-in"
+  },
+  {
+   "from": "Incident",
+   "rel": "originates-from",
+   "to": "Administrative-Area",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "originates-from",
+   "to": "City",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "originates-from",
+   "to": "Country",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "originates-from",
+   "to": "Position",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "originates-from",
+   "to": "Region",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "targets",
+   "to": "Administrative-Area",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "targets",
+   "to": "City",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "targets",
+   "to": "Country",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "targets",
+   "to": "Event",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "targets",
+   "to": "Individual",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "targets",
+   "to": "Organization",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "targets",
+   "to": "Position",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "targets",
+   "to": "Region",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "targets",
+   "to": "Sector",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "targets",
+   "to": "System",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "targets",
+   "to": "Vulnerability",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "uses",
+   "to": "Attack-Pattern",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "uses",
+   "to": "Channel",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "uses",
+   "to": "Infrastructure",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "uses",
+   "to": "Malware",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "uses",
+   "to": "Narrative",
+   "origin": "extended"
+  },
+  {
+   "from": "Incident",
+   "rel": "uses",
+   "to": "Tool",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "AI-Prompt",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Artifact",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Autonomous-System",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Bank-Account",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Credential",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Cryptocurrency-Wallet",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Cryptographic-Key",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Directory",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Domain-Name",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Email-Addr",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Email-Message",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Email-Mime-Part-Type",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Hostname",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "ICCID",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "IMEI",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "IMSI",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "IPv4-Addr",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "IPv6-Addr",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Mac-Addr",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Media-Content",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Mutex",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Network-Traffic",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Observed-Data",
+   "origin": "built-in"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Payment-Card",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Persona",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Phone-Number",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Process",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Software",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "SSH-Key",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "StixFile",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Text",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Tracking-Number",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Url",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "User-Account",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "User-Agent",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Windows-Registry-Key",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "Windows-Registry-Value-Type",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "based-on",
+   "to": "X509-Certificate",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "derived-from",
+   "to": "Indicator",
+   "origin": "built-in"
+  },
+  {
+   "from": "Indicator",
+   "rel": "indicates",
+   "to": "Attack-Pattern",
+   "origin": "built-in"
+  },
+  {
+   "from": "Indicator",
+   "rel": "indicates",
+   "to": "Campaign",
+   "origin": "built-in"
+  },
+  {
+   "from": "Indicator",
+   "rel": "indicates",
+   "to": "Incident",
+   "origin": "extended"
+  },
+  {
+   "from": "Indicator",
+   "rel": "indicates",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Indicator",
+   "rel": "indicates",
+   "to": "Intrusion-Set",
+   "origin": "built-in"
+  },
+  {
+   "from": "Indicator",
+   "rel": "indicates",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Indicator",
+   "rel": "indicates",
+   "to": "Threat-Actor-Group",
+   "origin": "built-in"
+  },
+  {
+   "from": "Indicator",
+   "rel": "indicates",
+   "to": "Threat-Actor-Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Indicator",
+   "rel": "indicates",
+   "to": "Tool",
+   "origin": "built-in"
+  },
+  {
+   "from": "Indicator",
+   "rel": "indicates",
+   "to": "Vulnerability",
+   "origin": "extended"
+  },
+  {
+   "from": "Individual",
+   "rel": "derived-from",
+   "to": "Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Individual",
+   "rel": "located-at",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Individual",
+   "rel": "located-at",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Individual",
+   "rel": "located-at",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Individual",
+   "rel": "located-at",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Individual",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Individual",
+   "rel": "part-of",
+   "to": "Individual",
+   "origin": "new"
+  },
+  {
+   "from": "Individual",
+   "rel": "part-of",
+   "to": "Organization",
+   "origin": "new"
+  },
+  {
+   "from": "Individual",
+   "rel": "publishes",
+   "to": "Media-Content",
+   "origin": "new"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "belongs-to",
+   "to": "Organization",
+   "origin": "extended"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "communicates-with",
+   "to": "Domain-Name",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "communicates-with",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "communicates-with",
+   "to": "IPv4-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "communicates-with",
+   "to": "IPv6-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "communicates-with",
+   "to": "Url",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "AI-Prompt",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Artifact",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Autonomous-System",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Bank-Account",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Credential",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Cryptocurrency-Wallet",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Cryptographic-Key",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Directory",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Domain-Name",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Email-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Email-Message",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Email-Mime-Part-Type",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Hostname",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "ICCID",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "IMEI",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "IMSI",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "IPv4-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "IPv6-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Mac-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Media-Content",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Mutex",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Network-Traffic",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Observed-Data",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Payment-Card",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Persona",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Phone-Number",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Process",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Software",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "SSH-Key",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "StixFile",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Text",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Tracking-Number",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Url",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "User-Account",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "User-Agent",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Windows-Registry-Key",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "Windows-Registry-Value-Type",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "consists-of",
+   "to": "X509-Certificate",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "controls",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "controls",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "delivers",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "derived-from",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "detects",
+   "to": "Attack-Pattern",
+   "origin": "new"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "has",
+   "to": "Vulnerability",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "hosts",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "hosts",
+   "to": "Software",
+   "origin": "extended"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "hosts",
+   "to": "Tool",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "located-at",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "located-at",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "located-at",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "located-at",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "supports",
+   "to": "Infrastructure",
+   "origin": "extended"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "technology-from",
+   "to": "Software",
+   "origin": "extended"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "technology-to",
+   "to": "Software",
+   "origin": "extended"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "technology",
+   "to": "Software",
+   "origin": "extended"
+  },
+  {
+   "from": "Infrastructure",
+   "rel": "uses",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "attributed-to",
+   "to": "Campaign",
+   "origin": "extended"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "attributed-to",
+   "to": "Threat-Actor-Group",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "attributed-to",
+   "to": "Threat-Actor-Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "compromises",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "derived-from",
+   "to": "Intrusion-Set",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "hosts",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "originates-from",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "originates-from",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "originates-from",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "originates-from",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "originates-from",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "owns",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "part-of",
+   "to": "Intrusion-Set",
+   "origin": "extended"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "targets",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "targets",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "targets",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "targets",
+   "to": "Event",
+   "origin": "extended"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "targets",
+   "to": "Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "targets",
+   "to": "Organization",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "targets",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "targets",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "targets",
+   "to": "Sector",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "targets",
+   "to": "System",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "targets",
+   "to": "Vulnerability",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "uses",
+   "to": "Attack-Pattern",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "uses",
+   "to": "Channel",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "uses",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "uses",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "uses",
+   "to": "Narrative",
+   "origin": "built-in"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "uses",
+   "to": "StixFile",
+   "origin": "extended"
+  },
+  {
+   "from": "Intrusion-Set",
+   "rel": "uses",
+   "to": "Tool",
+   "origin": "built-in"
+  },
+  {
+   "from": "IPv4-Addr",
+   "rel": "belongs-to",
+   "to": "Autonomous-System",
+   "origin": "built-in"
+  },
+  {
+   "from": "IPv4-Addr",
+   "rel": "belongs-to",
+   "to": "Individual",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv4-Addr",
+   "rel": "belongs-to",
+   "to": "Organization",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv4-Addr",
+   "rel": "communicates-with",
+   "to": "IPv4-Addr",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv4-Addr",
+   "rel": "derived-from",
+   "to": "IPv4-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "IPv4-Addr",
+   "rel": "located-at",
+   "to": "Administrative-Area",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv4-Addr",
+   "rel": "located-at",
+   "to": "City",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv4-Addr",
+   "rel": "located-at",
+   "to": "Country",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv4-Addr",
+   "rel": "located-at",
+   "to": "Position",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv4-Addr",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv4-Addr",
+   "rel": "resolves-to",
+   "to": "Mac-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "IPv6-Addr",
+   "rel": "belongs-to",
+   "to": "Autonomous-System",
+   "origin": "built-in"
+  },
+  {
+   "from": "IPv6-Addr",
+   "rel": "belongs-to",
+   "to": "Individual",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv6-Addr",
+   "rel": "belongs-to",
+   "to": "Organization",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv6-Addr",
+   "rel": "derived-from",
+   "to": "IPv6-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "IPv6-Addr",
+   "rel": "located-at",
+   "to": "Administrative-Area",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv6-Addr",
+   "rel": "located-at",
+   "to": "City",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv6-Addr",
+   "rel": "located-at",
+   "to": "Country",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv6-Addr",
+   "rel": "located-at",
+   "to": "Position",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv6-Addr",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "extended"
+  },
+  {
+   "from": "IPv6-Addr",
+   "rel": "resolves-to",
+   "to": "Mac-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware-Analysis",
+   "rel": "analysis-of",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware-Analysis",
+   "rel": "characterizes",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware-Analysis",
+   "rel": "derived-from",
+   "to": "Malware-Analysis",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware-Analysis",
+   "rel": "dynamic-analysis-of",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware-Analysis",
+   "rel": "static-analysis-of",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "authored-by",
+   "to": "Intrusion-Set",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "authored-by",
+   "to": "Threat-Actor-Group",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "authored-by",
+   "to": "Threat-Actor-Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "beacons-to",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "communicates-with",
+   "to": "Domain-Name",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "communicates-with",
+   "to": "IPv4-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "communicates-with",
+   "to": "IPv6-Addr",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "communicates-with",
+   "to": "Url",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "controls",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "derived-from",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "downloads",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "downloads",
+   "to": "StixFile",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "downloads",
+   "to": "Tool",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "drops",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "drops",
+   "to": "StixFile",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "drops",
+   "to": "Tool",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "exfiltrates-to",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "exploits",
+   "to": "Vulnerability",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "originates-from",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "originates-from",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "originates-from",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "originates-from",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "originates-from",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "targets",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "targets",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "targets",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "targets",
+   "to": "Event",
+   "origin": "extended"
+  },
+  {
+   "from": "Malware",
+   "rel": "targets",
+   "to": "Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "targets",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "targets",
+   "to": "Organization",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "targets",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "targets",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "targets",
+   "to": "Sector",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "targets",
+   "to": "System",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "targets",
+   "to": "Vulnerability",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "uses",
+   "to": "Attack-Pattern",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "uses",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "uses",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "uses",
+   "to": "Tool",
+   "origin": "built-in"
+  },
+  {
+   "from": "Malware",
+   "rel": "variant-of",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Media-Content",
+   "rel": "authored-by",
+   "to": "Individual",
+   "origin": "extended"
+  },
+  {
+   "from": "Media-Content",
+   "rel": "authored-by",
+   "to": "Organization",
+   "origin": "extended"
+  },
+  {
+   "from": "Media-Content",
+   "rel": "authored-by",
+   "to": "User-Account",
+   "origin": "extended"
+  },
+  {
+   "from": "Media-Content",
+   "rel": "derived-from",
+   "to": "Media-Content",
+   "origin": "extended"
+  },
+  {
+   "from": "Media-Content",
+   "rel": "uses",
+   "to": "Narrative",
+   "origin": "extended"
+  },
+  {
+   "from": "Narrative",
+   "rel": "derived-from",
+   "to": "Narrative",
+   "origin": "built-in"
+  },
+  {
+   "from": "Narrative",
+   "rel": "subnarrative-of",
+   "to": "Narrative",
+   "origin": "new"
+  },
+  {
+   "from": "Organization",
+   "rel": "derived-from",
+   "to": "Organization",
+   "origin": "built-in"
+  },
+  {
+   "from": "Organization",
+   "rel": "has",
+   "to": "Vulnerability",
+   "origin": "extended"
+  },
+  {
+   "from": "Organization",
+   "rel": "located-at",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Organization",
+   "rel": "located-at",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Organization",
+   "rel": "located-at",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Organization",
+   "rel": "located-at",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Organization",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Organization",
+   "rel": "owns",
+   "to": "Infrastructure",
+   "origin": "extended"
+  },
+  {
+   "from": "Organization",
+   "rel": "part-of",
+   "to": "Organization",
+   "origin": "new"
+  },
+  {
+   "from": "Organization",
+   "rel": "part-of",
+   "to": "Sector",
+   "origin": "new"
+  },
+  {
+   "from": "Organization",
+   "rel": "publishes",
+   "to": "Media-Content",
+   "origin": "new"
+  },
+  {
+   "from": "Organization",
+   "rel": "should-cover",
+   "to": "Attack-Pattern",
+   "origin": "new"
+  },
+  {
+   "from": "Organization",
+   "rel": "uses",
+   "to": "Tool",
+   "origin": "extended"
+  },
+  {
+   "from": "Phone-Number",
+   "rel": "resolves-to",
+   "to": "ICCID",
+   "origin": "built-in"
+  },
+  {
+   "from": "Phone-Number",
+   "rel": "uses",
+   "to": "IMSI",
+   "origin": "built-in"
+  },
+  {
+   "from": "Position",
+   "rel": "derived-from",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Position",
+   "rel": "located-at",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Position",
+   "rel": "located-at",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Position",
+   "rel": "located-at",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Position",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Region",
+   "rel": "derived-from",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Region",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Sector",
+   "rel": "derived-from",
+   "to": "Sector",
+   "origin": "built-in"
+  },
+  {
+   "from": "Sector",
+   "rel": "located-at",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Sector",
+   "rel": "located-at",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Sector",
+   "rel": "located-at",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Sector",
+   "rel": "located-at",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Sector",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Sector",
+   "rel": "part-of",
+   "to": "Sector",
+   "origin": "new"
+  },
+  {
+   "from": "Security-Coverage-Result",
+   "rel": "has-covered",
+   "to": "Artifact",
+   "origin": "new"
+  },
+  {
+   "from": "Security-Coverage-Result",
+   "rel": "has-covered",
+   "to": "Attack-Pattern",
+   "origin": "new"
+  },
+  {
+   "from": "Security-Coverage-Result",
+   "rel": "has-covered",
+   "to": "Indicator",
+   "origin": "new"
+  },
+  {
+   "from": "Security-Coverage-Result",
+   "rel": "has-covered",
+   "to": "SecurityPlatform",
+   "origin": "new"
+  },
+  {
+   "from": "Security-Coverage-Result",
+   "rel": "has-covered",
+   "to": "Vulnerability",
+   "origin": "new"
+  },
+  {
+   "from": "SecurityPlatform",
+   "rel": "should-cover",
+   "to": "Attack-Pattern",
+   "origin": "new"
+  },
+  {
+   "from": "Software",
+   "rel": "derived-from",
+   "to": "Software",
+   "origin": "built-in"
+  },
+  {
+   "from": "Software",
+   "rel": "has",
+   "to": "Vulnerability",
+   "origin": "extended"
+  },
+  {
+   "from": "Software",
+   "rel": "remediates",
+   "to": "Vulnerability",
+   "origin": "extended"
+  },
+  {
+   "from": "StixFile",
+   "rel": "communicates-with",
+   "to": "Domain-Name",
+   "origin": "extended"
+  },
+  {
+   "from": "StixFile",
+   "rel": "communicates-with",
+   "to": "IPv4-Addr",
+   "origin": "extended"
+  },
+  {
+   "from": "StixFile",
+   "rel": "communicates-with",
+   "to": "IPv6-Addr",
+   "origin": "extended"
+  },
+  {
+   "from": "StixFile",
+   "rel": "demonstrates",
+   "to": "Vulnerability",
+   "origin": "extended"
+  },
+  {
+   "from": "StixFile",
+   "rel": "derived-from",
+   "to": "StixFile",
+   "origin": "built-in"
+  },
+  {
+   "from": "StixFile",
+   "rel": "downloads",
+   "to": "StixFile",
+   "origin": "extended"
+  },
+  {
+   "from": "StixFile",
+   "rel": "drops",
+   "to": "StixFile",
+   "origin": "extended"
+  },
+  {
+   "from": "StixFile",
+   "rel": "interpreted-by",
+   "to": "Artifact",
+   "origin": "extended"
+  },
+  {
+   "from": "StixFile",
+   "rel": "interpreted-by",
+   "to": "StixFile",
+   "origin": "extended"
+  },
+  {
+   "from": "StixFile",
+   "rel": "targets",
+   "to": "Vulnerability",
+   "origin": "extended"
+  },
+  {
+   "from": "StixFile",
+   "rel": "uses",
+   "to": "Attack-Pattern",
+   "origin": "extended"
+  },
+  {
+   "from": "StixFile",
+   "rel": "uses",
+   "to": "Narrative",
+   "origin": "extended"
+  },
+  {
+   "from": "System",
+   "rel": "belongs-to",
+   "to": "Organization",
+   "origin": "extended"
+  },
+  {
+   "from": "System",
+   "rel": "derived-from",
+   "to": "System",
+   "origin": "built-in"
+  },
+  {
+   "from": "System",
+   "rel": "has",
+   "to": "Vulnerability",
+   "origin": "extended"
+  },
+  {
+   "from": "System",
+   "rel": "located-at",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "System",
+   "rel": "located-at",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "System",
+   "rel": "located-at",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "System",
+   "rel": "located-at",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "System",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "System",
+   "rel": "uses",
+   "to": "Software",
+   "origin": "extended"
+  },
+  {
+   "from": "Text",
+   "rel": "derived-from",
+   "to": "Text",
+   "origin": "built-in"
+  },
+  {
+   "from": "Text",
+   "rel": "uses",
+   "to": "Narrative",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "attributed-to",
+   "to": "Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "attributed-to",
+   "to": "Organization",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "compromises",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "cooperates-with",
+   "to": "Threat-Actor-Group",
+   "origin": "new"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "cooperates-with",
+   "to": "Threat-Actor-Individual",
+   "origin": "new"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "derived-from",
+   "to": "Threat-Actor-Group",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "derived-from",
+   "to": "Threat-Actor-Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "hosts",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "impersonates",
+   "to": "Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "impersonates",
+   "to": "Organization",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "located-at",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "located-at",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "located-at",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "located-at",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "owns",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "part-of",
+   "to": "Threat-Actor-Group",
+   "origin": "new"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "participates-in",
+   "to": "Campaign",
+   "origin": "new"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "targets",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "targets",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "targets",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "targets",
+   "to": "Event",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "targets",
+   "to": "Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "targets",
+   "to": "Organization",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "targets",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "targets",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "targets",
+   "to": "Sector",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "targets",
+   "to": "System",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "targets",
+   "to": "Vulnerability",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "uses",
+   "to": "Attack-Pattern",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "uses",
+   "to": "Channel",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "uses",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "uses",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "uses",
+   "to": "Narrative",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "uses",
+   "to": "StixFile",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Group",
+   "rel": "uses",
+   "to": "Tool",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "attributed-to",
+   "to": "Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "attributed-to",
+   "to": "Organization",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "citizen-of",
+   "to": "Country",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "compromises",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "cooperates-with",
+   "to": "Threat-Actor-Group",
+   "origin": "new"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "cooperates-with",
+   "to": "Threat-Actor-Individual",
+   "origin": "new"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "derived-from",
+   "to": "Threat-Actor-Group",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "employed-by",
+   "to": "Organization",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "employed-by",
+   "to": "Threat-Actor-Group",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "hosts",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "impersonates",
+   "to": "Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "impersonates",
+   "to": "Organization",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "known-as",
+   "to": "Persona",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "known-as",
+   "to": "Threat-Actor-Individual",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "located-at",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "located-at",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "located-at",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "located-at",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "located-at",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "national-of",
+   "to": "Country",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "owns",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "part-of",
+   "to": "Threat-Actor-Group",
+   "origin": "new"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "participates-in",
+   "to": "Campaign",
+   "origin": "new"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "reports-to",
+   "to": "Threat-Actor-Group",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "reports-to",
+   "to": "Threat-Actor-Individual",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "resides-in",
+   "to": "Country",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "supports",
+   "to": "Threat-Actor-Group",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "supports",
+   "to": "Threat-Actor-Individual",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "targets",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "targets",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "targets",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "targets",
+   "to": "Event",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "targets",
+   "to": "Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "targets",
+   "to": "Organization",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "targets",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "targets",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "targets",
+   "to": "Sector",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "targets",
+   "to": "System",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "targets",
+   "to": "Vulnerability",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "uses",
+   "to": "Attack-Pattern",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "uses",
+   "to": "Channel",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "uses",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "uses",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "uses",
+   "to": "Narrative",
+   "origin": "built-in"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "uses",
+   "to": "StixFile",
+   "origin": "extended"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "rel": "uses",
+   "to": "Tool",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "delivers",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "derived-from",
+   "to": "Tool",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "drops",
+   "to": "Malware",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "has",
+   "to": "Vulnerability",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "targets",
+   "to": "Administrative-Area",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "targets",
+   "to": "City",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "targets",
+   "to": "Country",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "targets",
+   "to": "Event",
+   "origin": "extended"
+  },
+  {
+   "from": "Tool",
+   "rel": "targets",
+   "to": "Individual",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "targets",
+   "to": "Infrastructure",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "targets",
+   "to": "Organization",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "targets",
+   "to": "Position",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "targets",
+   "to": "Region",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "targets",
+   "to": "Sector",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "targets",
+   "to": "System",
+   "origin": "extended"
+  },
+  {
+   "from": "Tool",
+   "rel": "targets",
+   "to": "Vulnerability",
+   "origin": "built-in"
+  },
+  {
+   "from": "Tool",
+   "rel": "uses",
+   "to": "Attack-Pattern",
+   "origin": "extended"
+  },
+  {
+   "from": "Tool",
+   "rel": "uses",
+   "to": "Infrastructure",
+   "origin": "extended"
+  },
+  {
+   "from": "Url",
+   "rel": "derived-from",
+   "to": "Url",
+   "origin": "built-in"
+  },
+  {
+   "from": "Url",
+   "rel": "uses",
+   "to": "Narrative",
+   "origin": "extended"
+  },
+  {
+   "from": "User-Account",
+   "rel": "derived-from",
+   "to": "User-Account",
+   "origin": "built-in"
+  },
+  {
+   "from": "User-Account",
+   "rel": "publishes",
+   "to": "Media-Content",
+   "origin": "new"
+  },
+  {
+   "from": "Vulnerability",
+   "rel": "derived-from",
+   "to": "Vulnerability",
+   "origin": "built-in"
+  }
+ ],
+ "refs": [
+  {
+   "from": "Data-Component",
+   "ref": "data-source",
+   "to": "Data-Source",
+   "label": "Data source",
+   "stixName": "data_source_ref"
+  },
+  {
+   "from": "Directory",
+   "ref": "contains",
+   "to": "Directory",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "Directory",
+   "ref": "contains",
+   "to": "StixFile",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "Domain-Name",
+   "ref": "obs_resolves-to",
+   "to": "Domain-Name",
+   "label": "Resolves to",
+   "stixName": "resolves_to_refs"
+  },
+  {
+   "from": "Domain-Name",
+   "ref": "obs_resolves-to",
+   "to": "IPv4-Addr",
+   "label": "Resolves to",
+   "stixName": "resolves_to_refs"
+  },
+  {
+   "from": "Domain-Name",
+   "ref": "obs_resolves-to",
+   "to": "IPv6-Addr",
+   "label": "Resolves to",
+   "stixName": "resolves_to_refs"
+  },
+  {
+   "from": "Email-Addr",
+   "ref": "obs_belongs-to",
+   "to": "User-Account",
+   "label": "Belongs to",
+   "stixName": "belongs_to_refs"
+  },
+  {
+   "from": "Email-Message",
+   "ref": "bcc",
+   "to": "Email-Addr",
+   "label": "BCC",
+   "stixName": "bcc_refs"
+  },
+  {
+   "from": "Email-Message",
+   "ref": "body-multipart",
+   "to": "Email-Mime-Part-Type",
+   "label": "Body multiplart",
+   "stixName": "body_multipart"
+  },
+  {
+   "from": "Email-Message",
+   "ref": "cc",
+   "to": "Email-Addr",
+   "label": "CC",
+   "stixName": "cc_refs"
+  },
+  {
+   "from": "Email-Message",
+   "ref": "contains",
+   "to": "Artifact",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "Email-Message",
+   "ref": "contains",
+   "to": "Email-Addr",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "Email-Message",
+   "ref": "contains",
+   "to": "StixFile",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "Email-Message",
+   "ref": "contains",
+   "to": "Url",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "Email-Message",
+   "ref": "from",
+   "to": "Email-Addr",
+   "label": "Email from",
+   "stixName": "from_ref"
+  },
+  {
+   "from": "Email-Message",
+   "ref": "raw-email",
+   "to": "Artifact",
+   "label": "Raw email",
+   "stixName": "raw_email_ref"
+  },
+  {
+   "from": "Email-Message",
+   "ref": "sender",
+   "to": "Email-Addr",
+   "label": "Sender",
+   "stixName": "sender_ref"
+  },
+  {
+   "from": "Email-Message",
+   "ref": "to",
+   "to": "Email-Addr",
+   "label": "Email to",
+   "stixName": "to_refs"
+  },
+  {
+   "from": "Email-Mime-Part-Type",
+   "ref": "body-raw",
+   "to": "Artifact",
+   "label": "Body raw reference",
+   "stixName": "body_raw_ref"
+  },
+  {
+   "from": "Email-Mime-Part-Type",
+   "ref": "body-raw",
+   "to": "StixFile",
+   "label": "Body raw reference",
+   "stixName": "body_raw_ref"
+  },
+  {
+   "from": "IPv4-Addr",
+   "ref": "obs_belongs-to",
+   "to": "Autonomous-System",
+   "label": "Belongs to",
+   "stixName": "belongs_to_refs"
+  },
+  {
+   "from": "IPv4-Addr",
+   "ref": "obs_resolves-to",
+   "to": "Mac-Addr",
+   "label": "Resolves to",
+   "stixName": "resolves_to_refs"
+  },
+  {
+   "from": "IPv6-Addr",
+   "ref": "obs_belongs-to",
+   "to": "Autonomous-System",
+   "label": "Belongs to",
+   "stixName": "belongs_to_refs"
+  },
+  {
+   "from": "IPv6-Addr",
+   "ref": "obs_resolves-to",
+   "to": "Mac-Addr",
+   "label": "Resolves to",
+   "stixName": "resolves_to_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "AI-Prompt",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Artifact",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Autonomous-System",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Bank-Account",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Credential",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Cryptocurrency-Wallet",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Cryptographic-Key",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Directory",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Domain-Name",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Email-Addr",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Email-Message",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Email-Mime-Part-Type",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Hostname",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "ICCID",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "IMEI",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "IMSI",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "IPv4-Addr",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "IPv6-Addr",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Mac-Addr",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Media-Content",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Mutex",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Network-Traffic",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Payment-Card",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Persona",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Phone-Number",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Process",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Software",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "SSH-Key",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "StixFile",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Text",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Tracking-Number",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Url",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "User-Account",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "User-Agent",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Windows-Registry-Key",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "Windows-Registry-Value-Type",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "analysis-sco",
+   "to": "X509-Certificate",
+   "label": "Analysis SCO",
+   "stixName": "analysis_sco_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "host-vm",
+   "to": "Software",
+   "label": "VM Host",
+   "stixName": "host_vm_ref"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "installed-software",
+   "to": "Software",
+   "label": "Installed software",
+   "stixName": "installed_software_refs"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "operating-system",
+   "to": "Software",
+   "label": "Malware analysis operating System",
+   "stixName": "operating_system_ref"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "sample",
+   "to": "Artifact",
+   "label": "Malware analysis sample",
+   "stixName": "sample_ref"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "sample",
+   "to": "Domain-Name",
+   "label": "Malware analysis sample",
+   "stixName": "sample_ref"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "sample",
+   "to": "Hostname",
+   "label": "Malware analysis sample",
+   "stixName": "sample_ref"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "sample",
+   "to": "Network-Traffic",
+   "label": "Malware analysis sample",
+   "stixName": "sample_ref"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "sample",
+   "to": "StixFile",
+   "label": "Malware analysis sample",
+   "stixName": "sample_ref"
+  },
+  {
+   "from": "Malware-Analysis",
+   "ref": "sample",
+   "to": "Url",
+   "label": "Malware analysis sample",
+   "stixName": "sample_ref"
+  },
+  {
+   "from": "Malware",
+   "ref": "operating-system",
+   "to": "Software",
+   "label": "Operating System",
+   "stixName": "operating_system_refs"
+  },
+  {
+   "from": "Malware",
+   "ref": "sample",
+   "to": "Artifact",
+   "label": "Samples",
+   "stixName": "sample_ref"
+  },
+  {
+   "from": "Malware",
+   "ref": "sample",
+   "to": "StixFile",
+   "label": "Samples",
+   "stixName": "sample_ref"
+  },
+  {
+   "from": "Network-Traffic",
+   "ref": "dst-payload",
+   "to": "Artifact",
+   "label": "DST Payload",
+   "stixName": "dst_payload_ref"
+  },
+  {
+   "from": "Network-Traffic",
+   "ref": "dst",
+   "to": "Domain-Name",
+   "label": "DST",
+   "stixName": "dst_ref"
+  },
+  {
+   "from": "Network-Traffic",
+   "ref": "dst",
+   "to": "IPv4-Addr",
+   "label": "DST",
+   "stixName": "dst_ref"
+  },
+  {
+   "from": "Network-Traffic",
+   "ref": "dst",
+   "to": "IPv6-Addr",
+   "label": "DST",
+   "stixName": "dst_ref"
+  },
+  {
+   "from": "Network-Traffic",
+   "ref": "dst",
+   "to": "Mac-Addr",
+   "label": "DST",
+   "stixName": "dst_ref"
+  },
+  {
+   "from": "Network-Traffic",
+   "ref": "encapsulated-by",
+   "to": "Network-Traffic",
+   "label": "Encaspulated by",
+   "stixName": "encapsulated_by_ref"
+  },
+  {
+   "from": "Network-Traffic",
+   "ref": "encapsulates",
+   "to": "Network-Traffic",
+   "label": "Encapsulates",
+   "stixName": "encapsulates_refs"
+  },
+  {
+   "from": "Network-Traffic",
+   "ref": "src-payload",
+   "to": "Artifact",
+   "label": "SRC Payload",
+   "stixName": "src_payload_ref"
+  },
+  {
+   "from": "Network-Traffic",
+   "ref": "src",
+   "to": "Domain-Name",
+   "label": "SRC",
+   "stixName": "src_ref"
+  },
+  {
+   "from": "Network-Traffic",
+   "ref": "src",
+   "to": "IPv4-Addr",
+   "label": "SRC",
+   "stixName": "src_ref"
+  },
+  {
+   "from": "Network-Traffic",
+   "ref": "src",
+   "to": "IPv6-Addr",
+   "label": "SRC",
+   "stixName": "src_ref"
+  },
+  {
+   "from": "Network-Traffic",
+   "ref": "src",
+   "to": "Mac-Addr",
+   "label": "SRC",
+   "stixName": "src_ref"
+  },
+  {
+   "from": "Process",
+   "ref": "child",
+   "to": "Process",
+   "label": "Child",
+   "stixName": "child_refs"
+  },
+  {
+   "from": "Process",
+   "ref": "creator-user",
+   "to": "User-Account",
+   "label": "User account creator",
+   "stixName": "creator_user_ref"
+  },
+  {
+   "from": "Process",
+   "ref": "image",
+   "to": "StixFile",
+   "label": "Image",
+   "stixName": "image_ref"
+  },
+  {
+   "from": "Process",
+   "ref": "opened-connection",
+   "to": "Network-Traffic",
+   "label": "Opened connection",
+   "stixName": "opened_connection_refs"
+  },
+  {
+   "from": "Process",
+   "ref": "parent",
+   "to": "Process",
+   "label": "Parent",
+   "stixName": "parent_ref"
+  },
+  {
+   "from": "Process",
+   "ref": "service-dll",
+   "to": "StixFile",
+   "label": "DLL service",
+   "stixName": "service_dll_refs"
+  },
+  {
+   "from": "Security-Coverage-Result",
+   "ref": "result-of",
+   "to": "Security-Coverage",
+   "label": "Security coverage",
+   "stixName": "result_of_ref"
+  },
+  {
+   "from": "Security-Coverage",
+   "ref": "object-covered",
+   "to": "Campaign",
+   "label": "Coverage target",
+   "stixName": "covered_ref"
+  },
+  {
+   "from": "Security-Coverage",
+   "ref": "object-covered",
+   "to": "Case-Incident",
+   "label": "Coverage target",
+   "stixName": "covered_ref"
+  },
+  {
+   "from": "Security-Coverage",
+   "ref": "object-covered",
+   "to": "Grouping",
+   "label": "Coverage target",
+   "stixName": "covered_ref"
+  },
+  {
+   "from": "Security-Coverage",
+   "ref": "object-covered",
+   "to": "Incident",
+   "label": "Coverage target",
+   "stixName": "covered_ref"
+  },
+  {
+   "from": "Security-Coverage",
+   "ref": "object-covered",
+   "to": "Intrusion-Set",
+   "label": "Coverage target",
+   "stixName": "covered_ref"
+  },
+  {
+   "from": "Security-Coverage",
+   "ref": "object-covered",
+   "to": "Report",
+   "label": "Coverage target",
+   "stixName": "covered_ref"
+  },
+  {
+   "from": "Security-Coverage",
+   "ref": "result-of",
+   "to": "Security-Coverage-Result",
+   "label": "Security coverage results",
+   "stixName": "result_of_ref"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "AI-Prompt",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Artifact",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Autonomous-System",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Bank-Account",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Credential",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Cryptocurrency-Wallet",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Cryptographic-Key",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Directory",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Domain-Name",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Email-Addr",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Email-Message",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Email-Mime-Part-Type",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Hostname",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "ICCID",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "IMEI",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "IMSI",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "IPv4-Addr",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "IPv6-Addr",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Mac-Addr",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Media-Content",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Mutex",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Network-Traffic",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Payment-Card",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Persona",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Phone-Number",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Process",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Software",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "SSH-Key",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "StixFile",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Text",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Tracking-Number",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Url",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "User-Account",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "User-Agent",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Windows-Registry-Key",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "Windows-Registry-Value-Type",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "contains",
+   "to": "X509-Certificate",
+   "label": "Contains observable",
+   "stixName": "contains_refs"
+  },
+  {
+   "from": "StixFile",
+   "ref": "obs_content",
+   "to": "Artifact",
+   "label": "Artifact content",
+   "stixName": "content_ref"
+  },
+  {
+   "from": "StixFile",
+   "ref": "parent-directory",
+   "to": "Directory",
+   "label": "Parent directory",
+   "stixName": "parent_directory_ref"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "ref": "born-in",
+   "to": "Country",
+   "label": "Place of birth",
+   "stixName": "born_in_ref"
+  },
+  {
+   "from": "Threat-Actor-Individual",
+   "ref": "of-ethnicity",
+   "to": "Country",
+   "label": "Ethnicity",
+   "stixName": "ethnicity_ref"
+  },
+  {
+   "from": "Windows-Registry-Key",
+   "ref": "creator-user",
+   "to": "User-Account",
+   "label": "User account creator",
+   "stixName": "creator_user_ref"
+  },
+  {
+   "from": "Windows-Registry-Key",
+   "ref": "values",
+   "to": "Windows-Registry-Value-Type",
+   "label": "Windows registry values",
+   "stixName": "values_refs"
+  }
+ ],
+ "genericRels": [
+  "related-to",
+  "revoked-by"
+ ],
+ "containerRef": {
+  "ref": "object",
+  "label": "Contains",
+  "stixName": "object_refs",
+  "containers": [
+   "Case-Incident",
+   "Case-Rfi",
+   "Case-Rft",
+   "Feedback",
+   "Grouping",
+   "Note",
+   "Observed-Data",
+   "Opinion",
+   "Report",
+   "Task"
+  ]
+ }
+}
