@@ -2,6 +2,10 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests/e2e',
+  // No retries: a flaky test must be fixed, not hidden.
+  retries: 0,
+  forbidOnly: !!process.env.CI,
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     viewport: { width: 1500, height: 900 },
     baseURL: 'http://localhost:4173/opencti-relationships-explorer/',
