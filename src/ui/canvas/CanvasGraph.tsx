@@ -8,7 +8,7 @@ import { tokens } from '../theme';
 import { AccessibleList } from './AccessibleList';
 import { glyphFor } from './glyphs';
 import { FAN_STEP, labelRect, layoutLink, paintLabel, paintLink, paintLinkHit, type DrawnLink } from './linkPainter';
-import { NODE_RADIUS, paintHitArea, paintNode } from './painter';
+import { NODE_RADIUS, paintHitArea, paintNode, paintStrip } from './painter';
 
 interface N extends NodeObject { id: string; node: GraphNode }
 interface L extends LinkObject<N> { id: string; drawn: DrawnLink }
@@ -17,13 +17,13 @@ interface L extends LinkObject<N> { id: string; drawn: DrawnLink }
 const LABEL_ZOOM = 1.1;
 const LABELS_ALWAYS_MAX = 14;
 
-interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void }
+interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void; /** Use-case view: no "Center" button, nothing to select. */ fixed?: boolean }
 
 /**
  * The graph on a canvas (react-force-graph-2d). Layout is ours: every node is pinned where `Graph` puts it and
  * the force simulation does not run, so the picture is the same each time. Links are plain lines for now.
  */
-function Inner({ graph, center, centerLabel, onSelect }: Props) {
+function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
   const ref = useRef<ForceGraphMethods<N, L> | undefined>(undefined);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -62,9 +62,15 @@ function Inner({ graph, center, centerLabel, onSelect }: Props) {
   // Fit once the canvas has its real size (fitting earlier cuts the picture off).
   const fit = useCallback(() => {
     if (!ref.current || size.w === 0) return;
-    ref.current.zoomToFit(0, 60);
+    if (fixed) {
+      // Group boxes are bigger than their centre points, so fit to their real extent (zoomToFit looks at centres only).
+      const b = graph.nodes.reduce((a, n) => ({ x0: Math.min(a.x0, n.x), y0: Math.min(a.y0, n.y), x1: Math.max(a.x1, n.x + n.w), y1: Math.max(a.y1, n.y + n.h) }), { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+      const pad = 40, k = Math.min((size.w - 2 * pad) / (b.x1 - b.x0), (size.h - 2 * pad) / (b.y1 - b.y0), 1.5);
+      ref.current.centerAt((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, 0);
+      ref.current.zoom(k, 0);
+    } else ref.current.zoomToFit(0, 60);
     fitted.current = true; // `ready` is raised by the next drawn frame, which shows the fitted view
-  }, [size.w]);
+  }, [size.w, size.h, fixed, graph.nodes]);
   useEffect(() => { const id = requestAnimationFrame(fit); return () => cancelAnimationFrame(id); }, [fit, size.h]);
 
   // Test support: where each node sits on screen for the current pan and zoom (`data-positions`), so
@@ -112,7 +118,7 @@ function Inner({ graph, center, centerLabel, onSelect }: Props) {
         <ForceGraph2D<N, L>
           ref={ref} graphData={data} width={size.w} height={size.h} backgroundColor={tokens.layer0}
           cooldownTicks={0} warmupTicks={0} minZoom={0.2} maxZoom={4}
-          nodeCanvasObject={(n, ctx, scale) => paintNode(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale, glyphFor(n.id))}
+          nodeCanvasObject={(n, ctx, scale) => n.node.kind !== 'strip' && paintNode(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale, glyphFor(n.id))}
           nodePointerAreaPaint={(n, color, ctx) => paintHitArea(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, color)}
           nodeLabel={(n) => n.node.title}
           linkCanvasObjectMode={() => 'replace'}
@@ -121,12 +127,13 @@ function Inner({ graph, center, centerLabel, onSelect }: Props) {
           linkLabel={(l) => l.drawn.edge.title}
           onLinkHover={(l) => setHotLink(l ? l.id : null)} onNodeHover={(n) => setHotNode(n ? n.id : null)}
           onNodeClick={(n) => { if (n.node.kind === 'type' && !n.node.selected) onSelect(n.id); }}
+          onRenderFramePre={(ctx, scale) => data.nodes.forEach((n) => { if (n.node.kind === 'strip') paintStrip(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale); })}
           onEngineStop={fit} onRenderFramePost={publishPositions}
         />
       )}
-      <Box sx={{ position: 'absolute', top: 12, right: 12, zIndex: 5 }}>
+      {!fixed && <Box sx={{ position: 'absolute', top: 12, right: 12, zIndex: 5 }}>
         <Button size="small" variant="outlined" startIcon={<CenterFocusStrongOutlined />} onClick={centerOn} aria-label={`Center on ${centerLabel}`} title={`Back to ${centerLabel}`}>Center</Button>
-      </Box>
+      </Box>}
       <AccessibleList nodes={graph.nodes} onSelect={onSelect} />
     </Box>
   );
