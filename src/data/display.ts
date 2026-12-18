@@ -19,7 +19,7 @@ export const GROUPS: Group[] = [
   { id: 'arsenal', label: 'Arsenal', color: '#2fd07a', slot: { col: 1, row: 1 } },
   { id: 'techniques', label: 'Techniques', color: '#ffb020', slot: { col: 1, row: 0 } },
   { id: 'targets', label: 'Targets', color: '#a66bff', slot: { col: 1, row: 2 } },
-  { id: 'observations', label: 'Observables', color: '#b5f23d', slot: { col: 2, row: 1 } },
+  { id: 'observations', label: 'Observations', color: '#b5f23d', slot: { col: 2, row: 1 } },
   { id: 'containers', label: 'Containers', color: '#8fa3c9' },
   { id: 'other', label: 'Other', color: '#ff9aa8', slot: { col: 2, row: 2 } },
 ];
