@@ -1,0 +1,67 @@
+// Pure painting functions for the canvas graph: they only talk to a 2D context, so they are tested
+// against a recording context. No React here.
+import type { GraphNode } from '../graphModel';
+
+export const NODE_RADIUS = 17;
+export const ICON_BOX = 18;
+const LABEL_COLOR = '#d7dce2';
+const HALO = '#ffffff';
+
+/** A node as the canvas sees it: where it is (centre) and what to draw. */
+export interface CanvasNode { x: number; y: number; node: GraphNode }
+
+export function labelFont(scale: number): string {
+  // Readable at any zoom: never smaller than 11px on screen.
+  return `500 ${Math.max(11, 12 / scale) / 1}px 'IBM Plex Sans', system-ui, sans-serif`;
+}
+
+/** Tinted disc, ring in the group colour, icon, label under the node. Selected nodes get a white halo. */
+export function paintNode(ctx: CanvasRenderingContext2D, { x, y, node }: CanvasNode, scale: number, glyph: Path2D[]): void {
+  if (node.kind === 'strip') return paintStrip(ctx, { x, y, node }, scale);
+  const r = NODE_RADIUS;
+  ctx.save();
+  if (node.selected) {
+    ctx.beginPath(); ctx.arc(x, y, r + 5, 0, Math.PI * 2);
+    ctx.strokeStyle = HALO; ctx.globalAlpha = 0.35; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.globalAlpha = 0.2; ctx.fillStyle = node.color; ctx.fill(); ctx.globalAlpha = 1;
+  ctx.strokeStyle = node.selected ? HALO : node.color; ctx.lineWidth = node.selected ? 2.5 : 1.5;
+  if (node.kind === 'any') ctx.setLineDash([4, 3]);
+  ctx.stroke(); ctx.setLineDash([]);
+  if (glyph.length) {
+    ctx.translate(x - ICON_BOX / 2, y - ICON_BOX / 2); ctx.scale(ICON_BOX / 24, ICON_BOX / 24);
+    ctx.fillStyle = node.color;
+    glyph.forEach((p) => ctx.fill(p));
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.font = labelFont(scale); ctx.fillStyle = LABEL_COLOR; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText(node.label, x, y + r + 4);
+  ctx.restore();
+}
+
+/** The frame that holds the containers: a rounded box with a label tab. Not interactive. */
+export function paintStrip(ctx: CanvasRenderingContext2D, { x, y, node }: CanvasNode, scale: number): void {
+  const left = x - node.w / 2, top = y - node.h / 2;
+  ctx.save();
+  ctx.fillStyle = `${node.color}1a`; ctx.strokeStyle = `${node.color}99`; ctx.lineWidth = 1 / scale;
+  ctx.beginPath(); ctx.roundRect(left, top, node.w, node.h, 12); ctx.fill(); ctx.stroke();
+  ctx.font = `600 12px 'IBM Plex Sans', system-ui, sans-serif`; ctx.textBaseline = 'middle';
+  const tab = ctx.measureText(node.label).width + 20;
+  ctx.fillStyle = node.color; ctx.fillRect(left + 12, top - 11, tab, 22);
+  ctx.fillStyle = '#04101e'; ctx.fillText(node.label, left + 22, top);
+  ctx.restore();
+}
+
+/** Where a click or hover counts: the disc, a margin around it, and the label. The strip is not clickable. */
+export function paintHitArea(ctx: CanvasRenderingContext2D, { x, y, node }: CanvasNode, color: string): void {
+  if (node.kind === 'strip') return;
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x, y, NODE_RADIUS + 6, 0, Math.PI * 2); ctx.fill();
+  const w = Math.max(60, node.label.length * 7), top = y + NODE_RADIUS;
+  ctx.fillRect(x - w / 2, top, w, 22);
+  ctx.restore();
+}

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { open } from './renderers';
 
 // Visual baselines of the views, to catch any unwanted change of look (issue #33).
 // Baselines are made and compared on the CI image only (fonts differ between machines), so these
@@ -42,3 +43,12 @@ test('use case: FIMI', async ({ page }) => {
   await settled(page);
   await expect(page).toHaveScreenshot('usecase-fimi.png', { maxDiffPixelRatio: 0.002 });
 });
+
+// The canvas renderer under construction (issue #26): same types, own baselines.
+for (const [name, type] of [['malware', 'Malware'], ['report', 'Report'], ['infrastructure-largest-star', 'Infrastructure']]) {
+  test(`explore on canvas: ${type}`, async ({ page }) => {
+    await open(page, 'canvas', `?type=${type}`);
+    await page.waitForTimeout(300); // one more frame after the fitted view is drawn
+    await expect(page).toHaveScreenshot(`canvas-${name}.png`, { maxDiffPixelRatio: 0.002 });
+  });
+}

@@ -51,3 +51,20 @@ describe('App use cases', () => {
     expect(window.location.search).toBe('?view=usecases');
   });
 });
+
+describe('App with the canvas renderer', () => {
+  it('draws the canvas graph and lets the list select a type', async () => {
+    window.history.replaceState(null, '', '/?renderer=canvas');
+    render(<App />);
+    const main = within(screen.getByRole('main', { name: 'Explorer' }));
+    expect(screen.getByTestId('canvas-graph')).toBeInTheDocument();
+    expect(main.getByRole('button', { name: 'Malware' })).toHaveAttribute('aria-current', 'true');
+    await userEvent.click(main.getByRole('button', { name: 'Tool' }));
+    expect(window.location.search).toBe('?type=Tool&renderer=canvas');
+  });
+  it('uses reactflow by default', () => {
+    window.history.replaceState(null, '', '/');
+    render(<App />);
+    expect(screen.queryByTestId('canvas-graph')).toBeNull();
+  });
+});
