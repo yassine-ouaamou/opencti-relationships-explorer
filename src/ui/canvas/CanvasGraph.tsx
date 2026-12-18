@@ -2,14 +2,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ForceGraph2D, { type ForceGraphMethods, type LinkObject, type NodeObject } from 'react-force-graph-2d';
 import { Box, Button } from '@mui/material';
 import { CenterFocusStrongOutlined } from '@mui/icons-material';
+import { declutter, fanCurves, type Rect } from '../../core/geometry';
 import type { Graph, GraphNode } from '../graphModel';
 import { tokens } from '../theme';
 import { AccessibleList } from './AccessibleList';
 import { glyphFor } from './glyphs';
-import { paintHitArea, paintNode } from './painter';
+import { FAN_STEP, labelRect, layoutLink, paintLabel, paintLink, paintLinkHit, type DrawnLink } from './linkPainter';
+import { NODE_RADIUS, paintHitArea, paintNode } from './painter';
 
 interface N extends NodeObject { id: string; node: GraphNode }
-interface L extends LinkObject<N> { dashed: boolean }
+interface L extends LinkObject<N> { id: string; drawn: DrawnLink }
+
+/** Zoom at which every link label is shown, when the graph has many links. */
+const LABEL_ZOOM = 1.1;
+const LABELS_ALWAYS_MAX = 14;
 
 interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void }
 
@@ -24,6 +30,8 @@ function Inner({ graph, center, centerLabel, onSelect }: Props) {
   const [ready, setReady] = useState(false);
   const lastView = useRef('');
   const fitted = useRef(false);
+  const [hotLink, setHotLink] = useState<string | null>(null);
+  const [hotNode, setHotNode] = useState<string | null>(null);
 
   useEffect(() => {
     const el = box.current;
@@ -40,7 +48,14 @@ function Inner({ graph, center, centerLabel, onSelect }: Props) {
       const x = node.x + node.w / 2, y = node.y + node.h / 2;
       return { id: node.id, node, x, y, fx: x, fy: y };
     });
-    const links: L[] = graph.edges.map((e) => ({ source: e.source, target: e.target, dashed: e.dashed }));
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    const curves = fanCurves(graph.edges.map((e) => ({ id: e.id, from: e.source, to: e.target })), FAN_STEP);
+    const links: L[] = graph.edges.flatMap((e) => {
+      const a = byId.get(e.source), b = byId.get(e.target);
+      if (!a || !b) return [];
+      const drawn = layoutLink(e, { x: a.x!, y: a.y!, node: a.node }, { x: b.x!, y: b.y!, node: b.node }, curves.get(e.id) ?? 0);
+      return [{ id: e.id, source: e.source, target: e.target, drawn }];
+    });
     return { nodes, links };
   }, [graph]);
 
@@ -54,7 +69,26 @@ function Inner({ graph, center, centerLabel, onSelect }: Props) {
 
   // Test support: where each node sits on screen for the current pan and zoom (`data-positions`), so
   // end-to-end tests can click the canvas. Written straight to the element, and only when the view moved.
-  const publishPositions = () => {
+  const isHot = (l: DrawnLink) => hotLink === l.edge.id || hotNode === l.edge.source || hotNode === l.edge.target;
+
+  // Labels are drawn after the nodes and links, so they sit on top. They are decluttered in graph units:
+  // hot links first, then the rest; node labels count as obstacles.
+  const paintLabels = (ctx: CanvasRenderingContext2D, scale: number) => {
+    const all = graph.edges.length <= LABELS_ALWAYS_MAX || graph.labelsAlways || scale >= LABEL_ZOOM;
+    const items = data.links.flatMap((l) => {
+      const hot = isHot(l.drawn);
+      if (!(all || hot) || !l.drawn.edge.label) return [];
+      return [{ link: l, hot, rect: labelRect(ctx, l.drawn.edge.label, l.drawn.mid, scale), priority: hot ? 2 : 1 }];
+    });
+    const obstacles: Rect[] = data.nodes.filter((n) => n.node.kind !== 'strip').map((n) => {
+      const w = n.node.label.length * 6.6 / scale * Math.max(1, scale), h = 16 / scale * Math.max(1, scale);
+      return { x: n.x! - w / 2, y: n.y! + NODE_RADIUS + 2, w, h };
+    });
+    for (const it of declutter(items, obstacles)) paintLabel(ctx, it.link.drawn.edge.label, it.link.drawn.mid, scale, it.hot);
+  };
+
+  const publishPositions = (ctx: CanvasRenderingContext2D, scale: number) => {
+    paintLabels(ctx, scale);
     const g = ref.current, el = box.current;
     if (!g || !el || size.w === 0) return;
     if (fitted.current) setReady(true);
@@ -81,8 +115,11 @@ function Inner({ graph, center, centerLabel, onSelect }: Props) {
           nodeCanvasObject={(n, ctx, scale) => paintNode(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale, glyphFor(n.id))}
           nodePointerAreaPaint={(n, color, ctx) => paintHitArea(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, color)}
           nodeLabel={(n) => n.node.title}
-          linkColor={() => '#8aa4d6'} linkWidth={1.6} linkLineDash={(l) => (l.dashed ? [6, 4] : null)}
-          linkDirectionalArrowLength={8} linkDirectionalArrowRelPos={0.92} linkDirectionalArrowColor={() => '#8aa4d6'}
+          linkCanvasObjectMode={() => 'replace'}
+          linkCanvasObject={(l, ctx, scale) => paintLink(ctx, l.drawn, isHot(l.drawn), scale)}
+          linkPointerAreaPaint={(l, color, ctx) => paintLinkHit(ctx, l.drawn, color)}
+          linkLabel={(l) => l.drawn.edge.title}
+          onLinkHover={(l) => setHotLink(l ? l.id : null)} onNodeHover={(n) => setHotNode(n ? n.id : null)}
           onNodeClick={(n) => { if (n.node.kind === 'type' && !n.node.selected) onSelect(n.id); }}
           onEngineStop={fit} onRenderFramePost={publishPositions}
         />
