@@ -84,3 +84,13 @@ Migration into OpenCTI = replace the data adapter, mount `ui/` as a route.
 - Extraction from `stix.ts` (large, many imported constants): spike first.
 - Design system gaps: fall back to MUI, record each gap.
 - Link explanations: OpenCTI has labels only; descriptions are written by us.
+
+## Decisions from mock-up 2
+
+- **One look everywhere.** Explore and use-case views use the same fixed category boxes in fixed slots: Techniques (top), Threats (left), Arsenal (center), Observations (right), Targets (bottom), Other (unframed), Containers (strip along the bottom). Groups are a fixed set, derived from OpenCTI navigation.
+- **Use cases are hand-written** (see ADR 0005). First one: FIMI, from the user's diagram. Others (Ransomware, Phishing, Vulnerability management) are still to write.
+- **Edges.** Solid = standalone relationship. Dashed = nested reference stored inside an object (`language_refs`, `objects`), labeled "(nested)". Label sits on the line. Self-relationships are small loops. Amber `?` = not found in schema data.
+- **Containers.** Report, Grouping, Incident Response, RFI, RFT are drawn in the Containers strip, linked by one dashed "contains (objects)" edge. Note, Opinion, Observed-Data, Task are real containers but flagged `hidden` in a small display file and left out of the visual, with a footnote.
+- **Nested refs are included** in the data and drawn.
+- **Icons.** Real app uses OpenCTI's own icon mapping (`ItemIcon`, `filigran-icon`). A CI test lists types without an icon. Known gaps: generic observables, Language, Note, Opinion, Observed-Data, Task. Origin and license of the old `v2/icons` SVGs are unverified.
+- **Open idea:** collapse sub-types under parent types (Threat Actor, Identity, Location, Case) in use-case views.
