@@ -29,3 +29,12 @@ node scripts/extract-schema.ts /tmp/opencti/opencti-platform/opencti-graphql/src
 ```
 
 This rewrites `src/data/schema.json`. The script only reads OpenCTI source; it never runs it.
+
+## Visual (screenshot) tests
+
+`tests/e2e/visual.spec.ts` compares screenshots of the main views with baselines in `tests/e2e/visual.spec.ts-snapshots/`.
+
+- They run in CI only (fixed browser image, so fonts match). Locally, set `VISUAL=1` to run them; expect small differences against the CI baselines.
+- When a look change is on purpose, the CI `e2e` job fails and uploads the new images in the `playwright-report` artifact (`test-results/*-actual.png`). Check them by eye, copy them over the baselines (rename `*-actual.png` to the baseline name, no `-actual`) and commit.
+- A change of less than 0.2% of pixels is tolerated (anti-aliasing noise); anything bigger fails.
+
