@@ -73,7 +73,7 @@ function Inner({ graph, center, centerLabel, onSelect }: Props) {
   };
 
   return (
-    <Box ref={box} data-testid="canvas-graph" data-ready={ready ? 'true' : 'false'} sx={{ position: 'absolute', inset: 0, bgcolor: tokens.layer0 }}>
+    <Box ref={box} data-testid="canvas-graph" data-ready={ready ? 'true' : 'false'} sx={{ position: 'absolute', inset: '0 0 40px 0', bgcolor: tokens.layer0 }}>
       {size.w > 0 && (
         <ForceGraph2D<N, L>
           ref={ref} graphData={data} width={size.w} height={size.h} backgroundColor={tokens.layer0}
