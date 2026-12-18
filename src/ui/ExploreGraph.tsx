@@ -163,11 +163,11 @@ function Inner({ graph, center, centerLabel, onSelect, fitAll }: Props) {
   );
 }
 
-/** The star graph. Remounts when the selected type or the generic toggle changes so the view re-centres. */
-export function ExploreGraph(props: Props & { generic: boolean }) {
+/** The graph. Remounts when the centre changes so the view re-centres. */
+export function ExploreGraph(props: Props) {
   return (
     <Box sx={{ position: 'absolute', inset: 0, '.react-flow': { bgcolor: tokens.layer0 }, '.react-flow__controls-button': { bgcolor: tokens.layer1, color: 'text.primary', borderColor: tokens.layer3, fill: 'currentColor' } }}>
-      <ReactFlowProvider key={`${props.center}|${props.generic}`}>
+      <ReactFlowProvider key={props.center}>
         <Inner {...props} />
       </ReactFlowProvider>
     </Box>

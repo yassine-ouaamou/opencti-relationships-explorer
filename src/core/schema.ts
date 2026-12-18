@@ -32,8 +32,6 @@ export interface Schema {
   types: TypeInfo[];
   relationships: Relationship[];
   refs: RefLink[];
-  /** Relationship types allowed between any two types (not listed in `relationships`), e.g. related-to. */
-  genericRels: string[];
   /** The `objects` reference: any container can hold any type. Stored once. */
   containerRef: { ref: string; label: string; stixName: string; containers: string[] };
 }

@@ -9,7 +9,11 @@ describe('urlState', () => {
   });
 
   it('reads every field', () => {
-    expect(parseState('?type=City&generic=1&q=ci&filter=entities&link=uses&view=usecases&uc=fimi', known)).toEqual({ type: 'City', generic: true, q: 'ci', filter: 'entities', link: 'uses', view: 'usecases', uc: 'fimi' });
+    expect(parseState('?type=City&q=ci&filter=entities&link=uses&view=usecases&uc=fimi', known)).toEqual({ type: 'City', q: 'ci', filter: 'entities', link: 'uses', view: 'usecases', uc: 'fimi' });
+  });
+
+  it('ignores the old generic parameter', () => {
+    expect(parseState('?generic=1', known)).toEqual(parseState('', known));
   });
 
   it('ignores an unknown type and an invalid filter', () => {
@@ -28,7 +32,7 @@ describe('urlState', () => {
   });
 
   it('round-trips any state', () => {
-    const s = { type: 'City', generic: true, q: 'a b&c', filter: 'observables' as const, link: 'obs_resolves-to', view: 'usecases' as const, uc: 'ransomware' };
+    const s = { type: 'City', q: 'a b&c', filter: 'observables' as const, link: 'obs_resolves-to', view: 'usecases' as const, uc: 'ransomware' };
     expect(parseState(toSearch(s), known)).toEqual(s);
   });
 });

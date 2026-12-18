@@ -46,5 +46,5 @@ export function buildUseCaseGraph(def: UseCaseDef, model: Model = createModel(sc
     dashed: !e.found,
     loop: e.from === e.to,
   }));
-  return { graph: { nodes, edges, hiddenContainers: [], empty: false, genericCount: 0 }, resolved };
+  return { graph: { nodes, edges, hiddenContainers: [], empty: false }, resolved };
 }

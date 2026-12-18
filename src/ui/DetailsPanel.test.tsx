@@ -5,7 +5,7 @@ import { defaultModel } from './graphModel';
 import { DetailsPanel, describeLink } from './DetailsPanel';
 
 const model = defaultModel();
-const base = { model, type: 'Malware', link: '', generic: false, onLink: () => {}, onSelect: () => {} };
+const base = { model, type: 'Malware', link: '', onLink: () => {}, onSelect: () => {} };
 
 describe('DetailsPanel', () => {
   it('shows the type, its counts and its outgoing and incoming links', () => {
@@ -22,11 +22,6 @@ describe('DetailsPanel', () => {
     expect(within(who).getByRole('button', { name: /Domain-Name/ })).toBeInTheDocument();
     expect(within(who).getByRole('button', { name: /Threat Actor Group/ })).toBeInTheDocument();
     expect(within(who).queryByRole('button', { name: /Language/ })).toBeNull();
-  });
-
-  it('adds every type to the touching list when related-to is on', () => {
-    render(<DetailsPanel {...base} generic />);
-    expect(within(screen.getByRole('region', { name: 'Who touches this type' })).getByRole('button', { name: /Language/ })).toBeInTheDocument();
   });
 
   it('explains a link with its description, origin and pair count', () => {

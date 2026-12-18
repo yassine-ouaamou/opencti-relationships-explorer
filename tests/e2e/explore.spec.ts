@@ -23,13 +23,12 @@ test.describe('Explore', () => {
     await expect(page).toHaveURL(/type=IPv4-Addr/);
   });
 
-  test('related-to is hidden by default and can be shown', async ({ page }) => {
-    await page.goto('./?type=Language');
+  test('has no related-to switch, and an old generic link still opens', async ({ page }) => {
+    await page.goto('./?type=Language&generic=1');
+    await expect(page.getByRole('switch')).toHaveCount(0);
     const graph = page.getByRole('main', { name: 'Explorer' });
+    await expect(graph.getByRole('button', { name: 'Channel', exact: true })).toBeVisible();
     await expect(graph.getByRole('button', { name: 'Malware', exact: true })).toHaveCount(0);
-    await page.getByRole('switch').check();
-    await expect(page).toHaveURL(/generic=1/);
-    await expect(graph.getByRole('button', { name: 'Malware', exact: true })).toBeVisible();
   });
 
   test('a container shows what it contains, never an empty graph', async ({ page }) => {

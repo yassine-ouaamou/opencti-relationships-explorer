@@ -4879,10 +4879,6 @@
    "stixName": "values_refs"
   }
  ],
- "genericRels": [
-  "related-to",
-  "revoked-by"
- ],
  "containerRef": {
   "ref": "object",
   "label": "Contains",

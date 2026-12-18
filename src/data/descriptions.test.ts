@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { genericDescriptions, refDescriptions, relationshipDescriptions } from './descriptions';
+import { refDescriptions, relationshipDescriptions } from './descriptions';
 import { schema } from './index';
 
 describe('link descriptions', () => {
@@ -13,10 +13,6 @@ describe('link descriptions', () => {
     expect(missing).toEqual([]);
   });
 
-  it('describes every generic link', () => {
-    expect(schema.genericRels.filter((n) => !genericDescriptions[n])).toEqual([]);
-  });
-
   it('has no description for a link that no longer exists', () => {
     const rels = new Set(schema.relationships.map((r) => r.rel));
     const refs = new Set(schema.refs.map((r) => r.ref));
@@ -25,7 +21,7 @@ describe('link descriptions', () => {
   });
 
   it('writes full sentences', () => {
-    [...Object.values(relationshipDescriptions), ...Object.values(refDescriptions), ...Object.values(genericDescriptions)].forEach((d) => {
+    [...Object.values(relationshipDescriptions), ...Object.values(refDescriptions)].forEach((d) => {
       expect(d.length).toBeGreaterThan(15);
       expect(d.endsWith('.')).toBe(true);
     });
