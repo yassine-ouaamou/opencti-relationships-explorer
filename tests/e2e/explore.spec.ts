@@ -4,7 +4,7 @@ test.describe('Explore', () => {
   test('opens on Malware with its neighbors around it', async ({ page }) => {
     await page.goto('./');
     const graph = page.getByRole('main', { name: 'Explorer' });
-    await expect(graph.getByRole('button', { name: 'Nope', exact: true })).toBeVisible({ timeout: 2000 });
+    await expect(graph.getByRole('button', { name: 'Malware', exact: true })).toBeVisible();
     await expect(graph.getByRole('button', { name: 'Intrusion Set', exact: true })).toHaveCount(1);
     await expect(graph.getByRole('button', { name: 'Threat Actor Group', exact: true })).toHaveCount(1);
     await expect(graph.getByRole('button', { name: 'Threat Actor Individual', exact: true })).toHaveCount(1);
