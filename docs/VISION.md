@@ -93,4 +93,4 @@ Migration into OpenCTI = replace the data adapter, mount `ui/` as a route.
 - **Containers.** Report, Grouping, Incident Response, RFI, RFT are drawn in the Containers strip, linked by one dashed "contains (objects)" edge. Note, Opinion, Observed-Data, Task are real containers but flagged `hidden` in a small display file and left out of the visual, with a footnote.
 - **Nested refs are included** in the data and drawn.
 - **Icons.** Real app uses OpenCTI's own icon mapping (`ItemIcon`, `filigran-icon`). A CI test lists types without an icon. Known gaps: generic observables, Language, Note, Opinion, Observed-Data, Task. Origin and license of the old `v2/icons` SVGs are unverified.
-- **Open idea:** collapse sub-types under parent types (Threat Actor, Identity, Location, Case) in use-case views.
+- **No type collapsing.** Sub-types stay separate: Threat Actor, Threat Actor Group and Threat Actor Individual are three nodes; same for Location and its sub-types. The FIMI diagram uses only parent types, so those links need review against the sub-types when the use case is written.
