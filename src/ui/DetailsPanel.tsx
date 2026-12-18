@@ -1,6 +1,6 @@
 import { Box, Chip, ButtonBase, Typography } from '@mui/material';
 import type { Model, LinkKind } from '../core/model';
-import { genericDescriptions, refDescriptions, relationshipDescriptions } from '../data/descriptions';
+import { refDescriptions, relationshipDescriptions } from '../data/descriptions';
 import { groupFor, labelFor } from '../data/display';
 import { iconFor } from './icons';
 import { tokens } from './theme';
@@ -9,13 +9,12 @@ interface Props {
   model: Model;
   type: string;
   link: string;
-  generic: boolean;
   onLink: (name: string) => void;
   onSelect: (type: string) => void;
 }
 
 export function describeLink(name: string, kind: LinkKind): string {
-  const text = kind === 'ref' ? refDescriptions[name] : kind === 'generic' ? genericDescriptions[name] : relationshipDescriptions[name];
+  const text = kind === 'ref' ? refDescriptions[name] : relationshipDescriptions[name];
   return text ?? 'No description written yet.';
 }
 
@@ -36,13 +35,13 @@ function TypeChips({ types, onSelect }: { types: string[]; onSelect: (t: string)
   );
 }
 
-export function DetailsPanel({ model, type, link, generic, onLink, onSelect }: Props) {
+export function DetailsPanel({ model, type, link, onLink, onSelect }: Props) {
   const info = model.type(type);
   const group = groupFor(type);
   const Icon = iconFor(type);
   const out = model.linkTypes(type, 'out');
   const inn = model.linkTypes(type, 'in');
-  const touching = model.touching(type, { includeGeneric: generic });
+  const touching = model.touching(type);
   const explained = link ? model.explain(link) : undefined;
 
   const section = (title: string, items: ReturnType<Model['linkTypes']>) => (
@@ -83,13 +82,10 @@ export function DetailsPanel({ model, type, link, generic, onLink, onSelect }: P
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                 <Typography component="h3" sx={{ fontSize: 15, fontWeight: 700, color: tokens.accent }}>{explained.labels[0] ?? explained.name}</Typography>
                 {explained.kind === 'ref' && <Chip size="small" label="nested reference" />}
-                {explained.kind === 'generic' && <Chip size="small" label="any two types" />}
                 {originBadge(explained.origins.stix, explained.origins.openCti) && <Chip size="small" color="primary" variant="outlined" label={originBadge(explained.origins.stix, explained.origins.openCti)} />}
               </Box>
               <Typography sx={{ mt: 1, fontSize: 13, lineHeight: 1.5 }}>{describeLink(explained.name, explained.kind)}</Typography>
-              {explained.kind !== 'generic' && (
-                <Typography sx={{ mt: 1, fontSize: 12, color: 'text.secondary' }}>{`Allowed between ${explained.pairs.length} type ${explained.pairs.length === 1 ? 'pair' : 'pairs'} in this model.`}</Typography>
-              )}
+              <Typography sx={{ mt: 1, fontSize: 12, color: 'text.secondary' }}>{`Allowed between ${explained.pairs.length} type ${explained.pairs.length === 1 ? 'pair' : 'pairs'} in this model.`}</Typography>
             </>
           ) : (
             <Typography sx={{ fontSize: 13 }}>This link is not part of the model.</Typography>

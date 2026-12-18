@@ -136,22 +136,6 @@ export function extract(src: string, commit: string): Schema {
     }
   }
 
-  // Relationship types allowed between any two types: the first `if` of checkStixCoreRelationshipMapping.
-  const genericRels: string[] = [];
-  const fn = checkFns[0]?.initializer;
-  if (!fn || !ts.isArrowFunction(fn) || !ts.isBlock(fn.body)) throw new Error('checkStixCoreRelationshipMapping not found');
-  const firstIf = fn.body.statements.find(ts.isIfStatement);
-  const collect = (e: ts.Node) => {
-    const x = ev.strip(e);
-    if (ts.isBinaryExpression(x) && x.operatorToken.kind === ts.SyntaxKind.BarBarToken) { collect(x.left); collect(x.right); }
-    else if (ts.isBinaryExpression(x) && x.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken) {
-      const v = ev.str(x.right); if (v) genericRels.push(v);
-    }
-  };
-  if (!firstIf) throw new Error('Generic relationship check not found');
-  collect(firstIf.expression);
-  if (!genericRels.includes('related-to')) throw new Error('related-to not found in generic relationships: ' + genericRels.join());
-
   // ---- 3. nested refs
   type Checker = (toType: string) => boolean;
   const checkerFor = (refObj: Map<string, ts.Node>, fn: ts.Node | undefined): Checker => {
@@ -246,7 +230,6 @@ export function extract(src: string, commit: string): Schema {
     types,
     relationships: dedupeRels(rels).sort(byKey),
     refs: uniq(keptRefs).sort(byKey),
-    genericRels: genericRels.sort(),
     containerRef: objectsRef,
   };
 }

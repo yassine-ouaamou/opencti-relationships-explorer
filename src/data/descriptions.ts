@@ -61,12 +61,6 @@ export const relationshipDescriptions: Record<string, string> = {
   'variant-of': 'The source is a variant of the target.',
 };
 
-/** Generic links allowed between any two types. */
-export const genericDescriptions: Record<string, string> = {
-  'related-to': 'A loose link between any two objects, used when no more precise link fits.',
-  'revoked-by': 'The source is no longer valid because the target replaces it.',
-};
-
 /** References stored inside an object, by reference name. */
 export const refDescriptions: Record<string, string> = {
   'analysis-sco': 'Observables that were analysed in the malware analysis.',

@@ -67,9 +67,9 @@ describe('schema.json', () => {
     expect(rels).toContainEqual({ from: 'Indicator', rel: 'based-on', to: 'IPv4-Addr', origin: 'extended' });
   });
 
-  it('knows the relationship types allowed between any two types', () => {
-    expect(schema.genericRels).toContain('related-to');
-    expect(schema.relationships.some((r) => r.rel === 'related-to')).toBe(false);
+  it('does not model related-to or revoked-by (generic any-to-any links)', () => {
+    expect(schema).not.toHaveProperty('genericRels');
+    expect(schema.relationships.some((r) => r.rel === 'related-to' || r.rel === 'revoked-by')).toBe(false);
   });
 
   it('lists containers, each flagged, including the ones the UI hides', () => {

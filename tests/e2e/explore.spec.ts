@@ -19,17 +19,16 @@ test.describe('Explore', () => {
 
   test('clicking a neighbor in the graph selects it', async ({ page }) => {
     await page.goto('./?type=Domain-Name');
-    await page.getByRole('main', { name: 'Explorer' }).getByRole('button', { name: 'IPv4-Addr', exact: true }).click();
+    await page.getByRole('main', { name: 'Explorer' }).getByRole('button', { name: 'IPv4 Addr', exact: true }).click();
     await expect(page).toHaveURL(/type=IPv4-Addr/);
   });
 
-  test('related-to is hidden by default and can be shown', async ({ page }) => {
-    await page.goto('./?type=Language');
+  test('has no related-to switch, and an old generic link still opens', async ({ page }) => {
+    await page.goto('./?type=Language&generic=1');
+    await expect(page.getByRole('switch')).toHaveCount(0);
     const graph = page.getByRole('main', { name: 'Explorer' });
+    await expect(graph.getByRole('button', { name: 'Channel', exact: true })).toBeVisible();
     await expect(graph.getByRole('button', { name: 'Malware', exact: true })).toHaveCount(0);
-    await page.getByRole('switch').check();
-    await expect(page).toHaveURL(/generic=1/);
-    await expect(graph.getByRole('button', { name: 'Malware', exact: true })).toBeVisible();
   });
 
   test('a container shows what it contains, never an empty graph', async ({ page }) => {
@@ -40,7 +39,7 @@ test.describe('Explore', () => {
   test('observables are in the list and have links', async ({ page }) => {
     await page.goto('./?type=Domain-Name');
     const graph = page.getByRole('main', { name: 'Explorer' });
-    await expect(graph.getByRole('button', { name: 'IPv4-Addr', exact: true })).toBeVisible();
+    await expect(graph.getByRole('button', { name: 'IPv4 Addr', exact: true })).toBeVisible();
   });
 });
 
@@ -56,7 +55,7 @@ test.describe('Details panel', () => {
   test('lists who touches the type and opens one', async ({ page }) => {
     await page.goto('./?type=Domain-Name');
     const who = page.getByRole('region', { name: 'Who touches this type' });
-    await who.getByRole('button', { name: /IPv4-Addr/ }).click();
+    await who.getByRole('button', { name: /IPv4 Addr/ }).click();
     await expect(page).toHaveURL(/type=IPv4-Addr/);
   });
 });

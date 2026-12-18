@@ -20,7 +20,6 @@ const tiny: Schema = {
     { from: 'Narrative', rel: 'subnarrative-of', to: 'Narrative', origin: 'new' },
   ],
   refs: [{ from: 'Domain-Name', ref: 'obs_resolves-to', to: 'IPv4-Addr', label: 'Resolves to', stixName: 'resolves_to_refs' }],
-  genericRels: ['related-to', 'revoked-by'],
   containerRef: { ref: 'object', label: 'Contains', stixName: 'object_refs', containers: ['Report'] },
 };
 const m = createModel(tiny);
@@ -39,16 +38,12 @@ describe('neighbors', () => {
     expect(n.out).toEqual([]);
   });
 
-  it('hides generic links by default and adds them on request', () => {
+  it('only lists types that share a real link', () => {
     expect(m.neighbors('Malware').map((n) => n.type)).not.toContain('Narrative');
-    const withGeneric = m.neighbors('Malware', { includeGeneric: true });
-    expect(withGeneric.map((n) => n.type)).toEqual(['Domain-Name', 'IPv4-Addr', 'Narrative', 'Report', 'Tool']);
-    const tool = withGeneric.find((n) => n.type === 'Tool')!;
-    expect(tool.out.map((l) => l.name)).toEqual(['uses', 'related-to', 'revoked-by']);
   });
 
   it('returns nothing for an unknown type', () => {
-    expect(m.neighbors('Nope', { includeGeneric: true })).toEqual([]);
+    expect(m.neighbors('Nope')).toEqual([]);
   });
 });
 
@@ -89,9 +84,9 @@ describe('explain', () => {
     expect(m.explain('subnarrative-of')!.origins).toEqual({ stix: 0, openCti: 1 });
   });
 
-  it('describes a nested reference and a generic link', () => {
+  it('describes a nested reference, and knows nothing of related-to', () => {
     expect(m.explain('obs_resolves-to')).toMatchObject({ kind: 'ref', labels: ['Resolves to'] });
-    expect(m.explain('related-to')).toMatchObject({ kind: 'generic', pairs: [] });
+    expect(m.explain('related-to')).toBeUndefined();
   });
 
   it('returns nothing for an unknown link', () => {

@@ -40,9 +40,9 @@ export function App() {
             onFilter={(filter) => update({ filter })}
           />
           <Box component="main" aria-label="Explorer" sx={{ flex: 1, minWidth: 0, display: 'flex' }}>
-            <ExploreView type={state.type} generic={state.generic} onGeneric={(generic) => update({ generic })} onSelect={(type) => update({ type })} />
+            <ExploreView type={state.type} onSelect={(type) => update({ type })} />
           </Box>
-          <DetailsPanel model={model} type={state.type} link={state.link} generic={state.generic} onLink={(link) => update({ link: link === state.link ? '' : link })} onSelect={(type) => update({ type })} />
+          <DetailsPanel model={model} type={state.type} link={state.link} onLink={(link) => update({ link: link === state.link ? '' : link })} onSelect={(type) => update({ type })} />
             </>
           )}
         </Box>

@@ -1,7 +1,7 @@
 // Queries over the schema. Pure functions, no UI.
 import type { Schema, TypeInfo } from './schema';
 
-export type LinkKind = 'relationship' | 'ref' | 'generic';
+export type LinkKind = 'relationship' | 'ref';
 
 export interface Link {
   kind: LinkKind;
@@ -22,11 +22,6 @@ export interface Neighbor {
   in: Link[];
 }
 
-export interface QueryOptions {
-  /** Add generic links (related-to, revoked-by) between every pair of types. Off by default. */
-  includeGeneric?: boolean;
-}
-
 export interface LinkExplanation {
   name: string;
   kind: LinkKind;
@@ -40,11 +35,11 @@ export interface Model {
   types: TypeInfo[];
   type(name: string): TypeInfo | undefined;
   /** Links of the selected type to other types, grouped per other type. Self links are not included. */
-  neighbors(name: string, opts?: QueryOptions): Neighbor[];
+  neighbors(name: string): Neighbor[];
   /** Links from a type to itself (for example Narrative subnarrative-of Narrative). */
   selfLinks(name: string): Link[];
   /** Every type linked to or from this one, by any relationship, with the direction. */
-  touching(name: string, opts?: QueryOptions): { type: string; direction: 'out' | 'in' | 'both'; names: string[] }[];
+  touching(name: string): { type: string; direction: 'out' | 'in' | 'both'; names: string[] }[];
   /** Outgoing (or incoming) link names with the types on the other side. */
   linkTypes(name: string, direction: 'out' | 'in'): { name: string; label: string; kind: LinkKind; origin?: Link['origin']; types: string[] }[];
   /** Type pairs a relationship or reference name is allowed between. */
@@ -54,8 +49,6 @@ export interface Model {
   /** Containers that can hold this type through the `objects` reference. Empty for types that cannot be held. */
   containersFor(name: string): string[];
   isContainer(name: string): boolean;
-  /** Relationship types allowed between any two types (not listed per pair). */
-  genericRels: string[];
   search(query: string): TypeInfo[];
 }
 
@@ -72,24 +65,14 @@ export function createModel(schema: Schema): Model {
     (outOf.get(l.from) ?? outOf.set(l.from, []).get(l.from)!).push(l);
     (inTo.get(l.to) ?? inTo.set(l.to, []).get(l.to)!).push(l);
   }
-  const genericLinks = (a: string, b: string): Link[] =>
-    schema.genericRels.map((name) => ({ kind: 'generic', name, label: name, from: a, to: b }));
 
   const sortByType = (a: { type: string }, b: { type: string }) => a.type.localeCompare(b.type);
 
-  const neighbors: Model['neighbors'] = (name, opts = {}) => {
+  const neighbors: Model['neighbors'] = (name) => {
     const map = new Map<string, Neighbor>();
     const get = (t: string) => map.get(t) ?? map.set(t, { type: t, out: [], in: [] }).get(t)!;
     for (const l of outOf.get(name) ?? []) if (l.to !== name) get(l.to).out.push(l);
     for (const l of inTo.get(name) ?? []) if (l.from !== name) get(l.from).in.push(l);
-    if (opts.includeGeneric && byName.has(name)) {
-      for (const t of schema.types) {
-        if (t.name === name) continue;
-        const n = get(t.name);
-        n.out.push(...genericLinks(name, t.name));
-        n.in.push(...genericLinks(t.name, name));
-      }
-    }
     return [...map.values()].sort(sortByType);
   };
 
@@ -98,8 +81,8 @@ export function createModel(schema: Schema): Model {
     type: (name) => byName.get(name),
     neighbors,
     selfLinks: (name) => (outOf.get(name) ?? []).filter((l) => l.to === name),
-    touching: (name, opts) =>
-      neighbors(name, opts).map((n) => ({
+    touching: (name) =>
+      neighbors(name).map((n) => ({
         type: n.type,
         direction: n.out.length && n.in.length ? 'both' : n.out.length ? 'out' : 'in',
         names: [...new Set([...n.out, ...n.in].map((l) => l.label))].sort(),
@@ -115,13 +98,12 @@ export function createModel(schema: Schema): Model {
       return [...groups.values()].map((g) => ({ ...g, types: [...g.types].sort() })).sort((a, b) => a.label.localeCompare(b.label));
     },
     explain: (linkName) => {
-      const g = schema.genericRels.includes(linkName);
       const found = all.filter((l) => l.name === linkName);
-      if (!found.length && !g) return undefined;
+      if (!found.length) return undefined;
       const first = found[0];
       return {
         name: linkName,
-        kind: g ? 'generic' : first!.kind,
+        kind: first!.kind,
         labels: [...new Set(found.map((l) => l.label))],
         pairs: found.map((l) => ({ from: l.from, to: l.to })),
         origins: { stix: found.filter((l) => l.origin === 'built-in').length, openCti: found.filter((l) => l.origin && l.origin !== 'built-in').length },
@@ -130,10 +112,9 @@ export function createModel(schema: Schema): Model {
     pairsOf: (linkName) => all.filter((l) => l.name === linkName).map((l) => ({ from: l.from, to: l.to })),
     containersFor: (name) => (byName.has(name) ? [...schema.containerRef.containers] : []),
     isContainer: (name) => byName.get(name)?.container ?? false,
-    genericRels: schema.genericRels,
     search: (query) => {
-      const q = query.trim().toLowerCase();
-      return q ? schema.types.filter((t) => t.name.toLowerCase().includes(q)) : schema.types;
+      const q = query.trim().toLowerCase().replaceAll('-', ' ');
+      return q ? schema.types.filter((t) => t.name.toLowerCase().replaceAll('-', ' ').includes(q)) : schema.types;
     },
   };
 }

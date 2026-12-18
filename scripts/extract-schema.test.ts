@@ -20,8 +20,8 @@ describe('extract', () => {
     expect(schema.refs).toEqual([{ from: 'Domain-Name', ref: 'obs_resolves-to', to: 'IPv4-Addr', label: 'Resolves to', stixName: 'resolves_to_refs' }]);
   });
 
-  it('reads relationship types allowed between any two types', () => {
-    expect(schema.genericRels).toEqual(['related-to', 'revoked-by']);
+  it('does not model generic any-to-any links', () => {
+    expect(schema).not.toHaveProperty('genericRels');
   });
 
   it('records the source commit', () => {

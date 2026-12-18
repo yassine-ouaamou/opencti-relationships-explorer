@@ -4,7 +4,7 @@ import { radialLayout } from '../core/layout';
 import { schema } from '../data';
 import { GROUPS, HIDDEN_CONTAINERS, groupFor, labelFor } from '../data/display';
 
-export const NODE_W = 164;
+export const NODE_W = 212;
 export const NODE_H = 36;
 export const STRIP_PAD = 16;
 export const ANY_ID = '__any__';
@@ -48,19 +48,19 @@ export interface Graph {
   hiddenContainers: string[];
   /** True when the type has no link at all and is not a container: the UI explains the gap. */
   empty: boolean;
-  /** Number of other types a generic link would reach (shown next to the toggle). */
-  genericCount: number;
+  /** Draw every link label, not only the hovered ones. For small hand-written graphs. */
+  labelsAlways?: boolean;
 }
 
 const shorten = (names: string[], max = 3) => (names.length > max ? `${names.slice(0, max).join(', ')}, +${names.length - max}` : names.join(', '));
 
-export function buildGraph(type: string, opts: { generic: boolean }, model: Model = defaultModel()): Graph {
-  const nb = model.neighbors(type, { includeGeneric: opts.generic });
+export function buildGraph(type: string, model: Model = defaultModel()): Graph {
+  const nb = model.neighbors(type);
   const info = model.type(type);
   const containerTypes = new Set(schema.containerRef.containers);
   const visibleContainers = [...containerTypes].filter((c) => !HIDDEN_CONTAINERS.includes(c) && c !== type).sort((a, b) => labelFor(a).localeCompare(labelFor(b)));
-  // Containers that are neighbours by a real link stay in the star; the others go to the strip.
-  const ringNeighbors = nb.filter((n) => !containerTypes.has(n.type) || model.neighbors(type).some((x) => x.type === n.type));
+  // Every neighbour is a real link, containers included. The others go to the strip.
+  const ringNeighbors = nb;
 
   const order = (id: string) => GROUPS.findIndex((g) => g.id === groupFor(id).id);
   const ringIds = ringNeighbors.map((n) => n.type).sort((a, b) => order(a) - order(b) || labelFor(a).localeCompare(labelFor(b)));
@@ -71,7 +71,7 @@ export function buildGraph(type: string, opts: { generic: boolean }, model: Mode
   const nodes: GraphNode[] = [];
   const typeNode = (id: string, selected: boolean): GraphNode => {
     const p = pos.get(id)!, g = groupFor(id);
-    return { id, label: labelFor(id), title: id, group: g.id, color: g.color, x: p.x - NODE_W / 2, y: p.y - NODE_H / 2, w: NODE_W, h: NODE_H, selected, kind: 'type' };
+    return { id, label: labelFor(id), title: labelFor(id), group: g.id, color: g.color, x: p.x - NODE_W / 2, y: p.y - NODE_H / 2, w: NODE_W, h: NODE_H, selected, kind: 'type' };
   };
   nodes.push(typeNode(type, true));
   ringIds.forEach((id) => nodes.push(typeNode(id, false)));
@@ -115,15 +115,13 @@ export function buildGraph(type: string, opts: { generic: boolean }, model: Mode
     nodes.push({ id: STRIP_ID, label: 'Containers', title: 'Containers', group: 'containers', color: groupFor('Report').color, x: sx, y: sy, w: stripW, h: NODE_H + 2 * STRIP_PAD, selected: false, kind: 'strip' });
     visibleContainers.forEach((c, i) => {
       const g = groupFor(c);
-      nodes.push({ id: c, label: labelFor(c), title: c, group: g.id, color: g.color, x: sx + STRIP_PAD + i * (NODE_W + 12), y: sy + STRIP_PAD, w: NODE_W, h: NODE_H, selected: false, kind: 'type' });
+      nodes.push({ id: c, label: labelFor(c), title: labelFor(c), group: g.id, color: g.color, x: sx + STRIP_PAD + i * (NODE_W + 12), y: sy + STRIP_PAD, w: NODE_W, h: NODE_H, selected: false, kind: 'type' });
     });
     edges.push({ id: `containers->${type}`, source: STRIP_ID, target: type, label: 'contains (objects)', title: 'Containers can hold this type through the objects reference', arrowEnd: true, arrowStart: false, dashed: true, loop: false });
   }
 
-  const direct = new Set(model.neighbors(type).map((n) => n.type));
-  const genericCount = schema.types.filter((t) => t.name !== type && !direct.has(t.name)).length;
   const empty = ringNeighbors.length === 0 && self.length === 0 && !showAny;
-  return { nodes, edges, empty, hiddenContainers: HIDDEN_CONTAINERS.filter((c) => c !== type), genericCount };
+  return { nodes, edges, empty, hiddenContainers: HIDDEN_CONTAINERS.filter((c) => c !== type) };
 }
 
 let cached: Model | undefined;

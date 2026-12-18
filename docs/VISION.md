@@ -100,7 +100,7 @@ Migration into OpenCTI = replace the data adapter, mount `ui/` as a route.
 ## Decisions made while building v1
 
 - **Icons mirror OpenCTI.** MUI icons plus mdi-material-ui, as OpenCTI does. OpenCTI draws every observable with one hexagon, so v1 does too. Distinct observable icons are issue #23 (later). A test lists types that fall back to a generic icon.
-- **`related-to` hidden by default**, behind a switch (URL `generic=1`). It is generic any-to-any, so showing it would turn every star into a hairball.
+- **`related-to` (and `revoked-by`) are not modelled.** They are generic any-to-any links, so they would turn every star into a hairball. Removed completely (issue #25): no switch, no `generic` URL param, not in `schema.json`.
 - **Old app lives in `legacy/`**, untouched.
 - **Filigran design system not adopted yet.** It needs a Tailwind v4 pipeline. v1 uses MUI with a dark theme using FDS token values. Tracked in issue #22.
 - **Schema extraction** reads OpenCTI source with the TypeScript compiler API (`scripts/extract-schema.ts`, tested on fixtures). Result in `src/data/schema.json` with the OpenCTI commit it came from. Refresh is manual for now (README). No GraphQL adapter and no weekly sync PR in v1.

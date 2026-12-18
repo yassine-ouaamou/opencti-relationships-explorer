@@ -12,7 +12,7 @@ const schema: Schema = {
     { from: 'Channel', rel: 'publishes', to: 'Url', origin: 'new' },
     { from: 'Narrative', rel: 'subnarrative-of', to: 'Narrative', origin: 'new' },
   ],
-  refs: [], genericRels: ['related-to'],
+  refs: [],
   containerRef: { ref: 'object', label: 'Contains', stixName: 'object_refs', containers: [] },
 };
 const model = createModel(schema);
