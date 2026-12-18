@@ -20,7 +20,7 @@ export function buildUseCaseGraph(def: UseCaseDef, model: Model = createModel(sc
   const slotted = [...byGroup.entries()].filter(([g]) => GROUPS.find((x) => x.id === g)?.slot);
   const layout = slotLayout(
     slotted.map(([g, items]) => ({ id: g, col: GROUPS.find((x) => x.id === g)!.slot!.col, row: GROUPS.find((x) => x.id === g)!.slot!.row, items: items.map((i) => ({ id: i.type, c: i.c, r: i.r })) })),
-    { nodeW: NODE_W, nodeH: NODE_H, hGap: 16, vGap: 14, pad: 26, colGap: 110, rowGap: 70, margin: 30 },
+    { nodeW: NODE_W, nodeH: NODE_H, hGap: 90, vGap: 46, pad: 26, colGap: 110, rowGap: 70, margin: 30 },
   );
 
   const nodes: GraphNode[] = [];
@@ -46,5 +46,5 @@ export function buildUseCaseGraph(def: UseCaseDef, model: Model = createModel(sc
     dashed: !e.found,
     loop: e.from === e.to,
   }));
-  return { graph: { nodes, edges, hiddenContainers: [], empty: false }, resolved };
+  return { graph: { nodes, edges, hiddenContainers: [], empty: false, labelsAlways: true }, resolved };
 }

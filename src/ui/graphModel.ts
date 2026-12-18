@@ -48,6 +48,8 @@ export interface Graph {
   hiddenContainers: string[];
   /** True when the type has no link at all and is not a container: the UI explains the gap. */
   empty: boolean;
+  /** Draw every link label, not only the hovered ones. For small hand-written graphs. */
+  labelsAlways?: boolean;
 }
 
 const shorten = (names: string[], max = 3) => (names.length > max ? `${names.slice(0, max).join(', ')}, +${names.length - max}` : names.join(', '));

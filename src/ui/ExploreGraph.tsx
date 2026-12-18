@@ -135,7 +135,7 @@ function Inner({ graph, center, centerLabel, onSelect, fitAll }: Props) {
   useEffect(() => setNodes(initial), [initial, setNodes]);
 
   const edges = useMemo<Edge<LinkData>[]>(() => {
-    const showAll = graph.edges.length <= LABELS_ALWAYS_MAX;
+    const showAll = graph.labelsAlways || graph.edges.length <= LABELS_ALWAYS_MAX;
     return graph.edges.map((e) => {
       const hot = hover !== null && (e.source === hover || e.target === hover);
       const color = hot ? tokens.accent : '#8aa4d6';
