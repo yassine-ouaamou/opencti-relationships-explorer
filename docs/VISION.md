@@ -16,6 +16,7 @@ from OpenCTI source, never from hand edits.
 
 ## v1 scope
 
+- **All observables included** (every SCO and extended SCO type), with their links to other observables (e.g. Domain-Name to IPv4-Addr) and to entities (e.g. Indicator based-on, IPv4-Addr located-at Country). Same weight as entities in every view, the matrix and search.
 - Entity view: graph plus text list of incoming and outgoing links.
 - Matrix view: type x type grid showing allowed links.
 - Explain each link: label, STIX core vs OpenCTI-only, short description.
@@ -25,7 +26,9 @@ from OpenCTI source, never from hand edits.
 
 ## Later (not v1)
 
-Filter by link type, path finder, export (PNG/SVG/JSON/Markdown), version picker and diff, live data from a running OpenCTI.
+**Use-case views (designed for now, built after v1):** click a use case, for example FIMI / disinformation, and see only the entity types tied to it and the possible links between them. Use cases are a small curated file (`usecases.json`: id, name, description, entity types), kept apart from `schema.json`. The view is the sub-graph of those types plus every allowed link among them. A data test fails if a use case names a type that does not exist. Candidate use cases: FIMI / disinformation, ransomware, vulnerability management, phishing, infrastructure tracking.
+
+Other later ideas: filter by link type, path finder, export (PNG/SVG/JSON/Markdown), version picker and diff, live data from a running OpenCTI.
 
 ## Out of scope
 
@@ -50,8 +53,9 @@ Migration into OpenCTI = replace the data adapter, mount `ui/` as a route.
 
 1. Script reads `stixCoreRelationshipsMapping` from OpenCTI `main`
    (`opencti-graphql/src/database/stix.ts`), resolving constants with the TypeScript compiler API (not regex).
+   Observable-to-observable and observable-to-entity links live in the same table, including wildcard keys (`Stix-Cyber-Observable_X`) that must be expanded. A second family, "ref" relationships (`schema/stixRefRelationship.ts`, `schema-relationsRef.ts`), is read as well, and the spike must confirm which ref links matter for observables.
 2. Writes `schema.json`: links, link type (`builtin` / `new` / `extended`), entities, labels, plus OpenCTI commit SHA and date.
-3. Data tests: no dangling names, no duplicates, observable wildcard keys expanded, every entity has an icon.
+3. Data tests: no dangling names, no duplicates, observable wildcard keys expanded, every entity has an icon, every observable type is present and has at least one link (or sits in an explicit exceptions list), and every use-case entity exists.
 4. Weekly sync job opens a PR when the data changed.
 
 ## CI/CD
@@ -76,6 +80,7 @@ Migration into OpenCTI = replace the data adapter, mount `ui/` as a route.
 
 ## Risks to check early
 
+- Observable coverage: wildcard expansion and ref links are the easiest place to miss data. Spike must list every observable type and its links and compare with OpenCTI.
 - Extraction from `stix.ts` (large, many imported constants): spike first.
 - Design system gaps: fall back to MUI, record each gap.
 - Link explanations: OpenCTI has labels only; descriptions are written by us.
