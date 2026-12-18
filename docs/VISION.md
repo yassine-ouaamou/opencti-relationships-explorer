@@ -28,6 +28,8 @@ from OpenCTI source, never from hand edits.
 
 **Use-case views (designed for now, built after v1):** click a use case, for example FIMI / disinformation, and see only the entity types tied to it and the possible links between them. Use cases are a small curated file (`usecases.json`: id, name, description, entity types), kept apart from `schema.json`. The view is the sub-graph of those types plus every allowed link among them. A data test fails if a use case names a type that does not exist. Candidate use cases: FIMI / disinformation, ransomware, vulnerability management, phishing, infrastructure tracking.
 
+**Backlog: optional grouping by type in Explore.** Explore does not group entities in boxes by default. Grouped boxes matter mainly in use-case views. Later, add a toggle to turn grouping on in Explore (for example Threats, Victimology), reusing the same fixed groups.
+
 Other later ideas: filter by link type, path finder, export (PNG/SVG/JSON/Markdown), version picker and diff, live data from a running OpenCTI.
 
 ## Out of scope
@@ -87,7 +89,7 @@ Migration into OpenCTI = replace the data adapter, mount `ui/` as a route.
 
 ## Decisions from mock-up 2
 
-- **One look everywhere.** Explore and use-case views use the same fixed category boxes in fixed slots: Techniques (top), Threats (left), Arsenal (center), Observations (right), Targets (bottom), Other (unframed), Containers (strip along the bottom). Groups are a fixed set, derived from OpenCTI navigation.
+- **Grouped boxes: use-case views first.** Use-case views use fixed category boxes in fixed slots (Explore grouping is a backlog toggle, see Later): Techniques (top), Threats (left), Arsenal (center), Observations (right), Targets (bottom), Other (unframed), Containers (strip along the bottom). Groups are a fixed set, derived from OpenCTI navigation.
 - **Use cases are hand-written** (see ADR 0005). First one: FIMI, from the user's diagram. Others (Ransomware, Phishing, Vulnerability management) are still to write.
 - **Edges.** Solid = standalone relationship. Dashed = nested reference stored inside an object (`language_refs`, `objects`), labeled "(nested)". Label sits on the line. Self-relationships are small loops. Amber `?` = not found in schema data.
 - **Containers.** Report, Grouping, Incident Response, RFI, RFT are drawn in the Containers strip, linked by one dashed "contains (objects)" edge. Note, Opinion, Observed-Data, Task are real containers but flagged `hidden` in a small display file and left out of the visual, with a footnote.
