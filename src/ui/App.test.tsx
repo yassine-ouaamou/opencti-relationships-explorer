@@ -21,9 +21,10 @@ describe('App', () => {
 
   it('selecting a type updates the link', async () => {
     render(<App />);
-    await userEvent.click(screen.getByRole('button', { name: 'Tool' }));
+    const side = within(screen.getByRole('complementary', { name: 'Types' }));
+    await userEvent.click(side.getByRole('button', { name: 'Tool' }));
     expect(window.location.search).toBe('?type=Tool');
-    expect(within(screen.getByRole('complementary', { name: 'Types' })).getByRole('button', { name: 'Tool' })).toHaveAttribute('aria-current', 'true');
+    expect(side.getByRole('button', { name: 'Tool' })).toHaveAttribute('aria-current', 'true');
   });
 
   it('keeps the search text and filter in the link', async () => {

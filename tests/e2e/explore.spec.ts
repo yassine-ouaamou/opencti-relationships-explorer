@@ -43,3 +43,20 @@ test.describe('Explore', () => {
     await expect(graph.getByRole('button', { name: 'IPv4-Addr', exact: true })).toBeVisible();
   });
 });
+
+test.describe('Details panel', () => {
+  test('explains a link and updates the URL', async ({ page }) => {
+    await page.goto('./');
+    const panel = page.getByRole('complementary', { name: 'Details' });
+    await panel.getByRole('region', { name: 'Outgoing' }).getByRole('button', { name: 'controls', exact: true }).click();
+    await expect(page).toHaveURL(/link=controls/);
+    await expect(panel.getByRole('region', { name: 'Link explained' })).toContainText('The source has control over the target.');
+  });
+
+  test('lists who touches the type and opens one', async ({ page }) => {
+    await page.goto('./?type=Domain-Name');
+    const who = page.getByRole('region', { name: 'Who touches this type' });
+    await who.getByRole('button', { name: /IPv4-Addr/ }).click();
+    await expect(page).toHaveURL(/type=IPv4-Addr/);
+  });
+});

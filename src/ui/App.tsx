@@ -1,11 +1,14 @@
 import { Box, CssBaseline, ThemeProvider, Typography } from '@mui/material';
 import { schema } from '../data';
+import { DetailsPanel } from './DetailsPanel';
 import { ExploreView } from './ExploreView';
+import { defaultModel } from './graphModel';
 import { Sidebar } from './Sidebar';
 import { theme, tokens } from './theme';
 import { useExplorerState } from './useExplorerState';
 
 const typeNames = schema.types.map((t) => t.name);
+const model = defaultModel();
 
 export function App() {
   const [state, update] = useExplorerState(typeNames);
@@ -30,6 +33,7 @@ export function App() {
           <Box component="main" aria-label="Explorer" sx={{ flex: 1, minWidth: 0, display: 'flex' }}>
             <ExploreView type={state.type} generic={state.generic} onGeneric={(generic) => update({ generic })} onSelect={(type) => update({ type })} />
           </Box>
+          <DetailsPanel model={model} type={state.type} link={state.link} generic={state.generic} onLink={(link) => update({ link: link === state.link ? '' : link })} onSelect={(type) => update({ type })} />
         </Box>
       </Box>
     </ThemeProvider>

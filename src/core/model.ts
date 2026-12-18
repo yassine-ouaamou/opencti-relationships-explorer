@@ -27,6 +27,15 @@ export interface QueryOptions {
   includeGeneric?: boolean;
 }
 
+export interface LinkExplanation {
+  name: string;
+  kind: LinkKind;
+  labels: string[];
+  pairs: { from: string; to: string }[];
+  /** How many pairs come from STIX itself and how many are OpenCTI additions. Only for relationships. */
+  origins: { stix: number; openCti: number };
+}
+
 export interface Model {
   types: TypeInfo[];
   type(name: string): TypeInfo | undefined;
@@ -40,6 +49,8 @@ export interface Model {
   linkTypes(name: string, direction: 'out' | 'in'): { name: string; label: string; kind: LinkKind; origin?: Link['origin']; types: string[] }[];
   /** Type pairs a relationship or reference name is allowed between. */
   pairsOf(linkName: string): { from: string; to: string }[];
+  /** What a link name stands for: how many pairs it is allowed between and where it comes from. */
+  explain(linkName: string): LinkExplanation | undefined;
   /** Containers that can hold this type through the `objects` reference. Empty for types that cannot be held. */
   containersFor(name: string): string[];
   isContainer(name: string): boolean;
@@ -102,6 +113,19 @@ export function createModel(schema: Schema): Model {
         g.types.add(direction === 'out' ? l.to : l.from);
       }
       return [...groups.values()].map((g) => ({ ...g, types: [...g.types].sort() })).sort((a, b) => a.label.localeCompare(b.label));
+    },
+    explain: (linkName) => {
+      const g = schema.genericRels.includes(linkName);
+      const found = all.filter((l) => l.name === linkName);
+      if (!found.length && !g) return undefined;
+      const first = found[0];
+      return {
+        name: linkName,
+        kind: g ? 'generic' : first!.kind,
+        labels: [...new Set(found.map((l) => l.label))],
+        pairs: found.map((l) => ({ from: l.from, to: l.to })),
+        origins: { stix: found.filter((l) => l.origin === 'built-in').length, openCti: found.filter((l) => l.origin && l.origin !== 'built-in').length },
+      };
     },
     pairsOf: (linkName) => all.filter((l) => l.name === linkName).map((l) => ({ from: l.from, to: l.to })),
     containersFor: (name) => (byName.has(name) ? [...schema.containerRef.containers] : []),

@@ -83,6 +83,22 @@ describe('linkTypes', () => {
   });
 });
 
+describe('explain', () => {
+  it('describes a relationship with its pairs and origin counts', () => {
+    expect(m.explain('uses')).toEqual({ name: 'uses', kind: 'relationship', labels: ['uses'], pairs: [{ from: 'Malware', to: 'Tool' }, { from: 'Tool', to: 'Malware' }], origins: { stix: 2, openCti: 0 } });
+    expect(m.explain('subnarrative-of')!.origins).toEqual({ stix: 0, openCti: 1 });
+  });
+
+  it('describes a nested reference and a generic link', () => {
+    expect(m.explain('obs_resolves-to')).toMatchObject({ kind: 'ref', labels: ['Resolves to'] });
+    expect(m.explain('related-to')).toMatchObject({ kind: 'generic', pairs: [] });
+  });
+
+  it('returns nothing for an unknown link', () => {
+    expect(m.explain('nope')).toBeUndefined();
+  });
+});
+
 describe('pairsOf and containers', () => {
   it('lists the type pairs a link is allowed between', () => {
     expect(m.pairsOf('uses')).toEqual([{ from: 'Malware', to: 'Tool' }, { from: 'Tool', to: 'Malware' }]);
