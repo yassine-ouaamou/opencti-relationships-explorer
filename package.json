@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18.0" },
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -20,6 +22,7 @@
     "@emotion/styled": "11.14.1",
     "@mui/icons-material": "9.6.0",
     "@mui/material": "9.6.0",
+    "mdi-material-ui": "8.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "reactflow": "11.11.4"
