@@ -11,11 +11,15 @@ export interface ExplorerState {
   filter: TypeFilter;
   /** Link the details panel explains, if any. */
   link: string;
+  /** Which page: the type explorer or a use-case view. */
+  view: 'explore' | 'usecases';
+  /** Use case shown in the use-case view. */
+  uc: string;
 }
 
 export const DEFAULT_TYPE = 'Malware';
 
-export const defaultState = (): ExplorerState => ({ type: DEFAULT_TYPE, generic: false, q: '', filter: 'all', link: '' });
+export const defaultState = (): ExplorerState => ({ type: DEFAULT_TYPE, generic: false, q: '', filter: 'all', link: '', view: 'explore', uc: 'fimi' });
 
 /** Reads a query string. Unknown or invalid values fall back to defaults. */
 export function parseState(search: string, knownTypes: string[]): ExplorerState {
@@ -29,6 +33,8 @@ export function parseState(search: string, knownTypes: string[]): ExplorerState 
     q: p.get('q') ?? '',
     filter: filter === 'entities' || filter === 'observables' ? filter : 'all',
     link: p.get('link') ?? '',
+    view: p.get('view') === 'usecases' ? 'usecases' : 'explore',
+    uc: p.get('uc') || base.uc,
   };
 }
 
@@ -41,6 +47,8 @@ export function toSearch(state: ExplorerState): string {
   if (state.q) p.set('q', state.q);
   if (state.filter !== 'all') p.set('filter', state.filter);
   if (state.link) p.set('link', state.link);
+  if (state.view !== 'explore') p.set('view', state.view);
+  if (state.uc !== base.uc) p.set('uc', state.uc);
   const s = p.toString();
   return s ? `?${s}` : '';
 }

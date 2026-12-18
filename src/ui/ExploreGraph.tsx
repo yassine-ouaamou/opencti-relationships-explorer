@@ -115,9 +115,14 @@ function CenterButton({ id, label }: { id: string; label: string }) {
   );
 }
 
-interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void }
+function FitButton() {
+  const { fitView } = useReactFlow();
+  return <Button size="small" variant="outlined" startIcon={<CenterFocusStrongOutlined />} onClick={() => fitView({ padding: 0.1, minZoom: 0.3, maxZoom: 1, duration: 300 })}>Fit</Button>;
+}
 
-function Inner({ graph, center, centerLabel, onSelect }: Props) {
+interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void; /** Fit the whole graph instead of centring on one node (use-case views). */ fitAll?: boolean }
+
+function Inner({ graph, center, centerLabel, onSelect, fitAll }: Props) {
   const [hover, setHover] = useState<string | null>(null);
   const initial = useMemo<Node<TypeData>[]>(
     () => graph.nodes.map((n) => ({
@@ -146,14 +151,14 @@ function Inner({ graph, center, centerLabel, onSelect }: Props) {
   return (
     <ReactFlow
       nodes={nodes} edges={edges} onNodesChange={onNodesChange} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
-      fitView fitViewOptions={{ nodes: [{ id: center }], minZoom: 1, maxZoom: 1 }}
+      fitView fitViewOptions={fitAll ? { padding: 0.1, minZoom: 0.3, maxZoom: 1 } : { nodes: [{ id: center }], minZoom: 1, maxZoom: 1 }}
       minZoom={0.2} maxZoom={2.5} nodesConnectable={false} elementsSelectable={false} edgesFocusable={false} proOptions={{ hideAttribution: true }}
       onNodeMouseEnter={(_, n) => setHover(n.id)} onNodeMouseLeave={() => setHover(null)}
       aria-label="Relationship graph"
     >
       <Background color={tokens.layer2} gap={32} />
       <Controls showInteractive={false} />
-      <Panel position="top-right"><CenterButton id={center} label={centerLabel} /></Panel>
+      <Panel position="top-right">{fitAll ? <FitButton /> : <CenterButton id={center} label={centerLabel} />}</Panel>
     </ReactFlow>
   );
 }

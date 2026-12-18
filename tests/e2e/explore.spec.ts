@@ -60,3 +60,16 @@ test.describe('Details panel', () => {
     await expect(page).toHaveURL(/type=IPv4-Addr/);
   });
 });
+
+test.describe('Use cases', () => {
+  test('FIMI view shows separate sub-types in group boxes and all links found', async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('tab', { name: 'Use cases' }).click();
+    await expect(page).toHaveURL(/view=usecases/);
+    const main = page.getByRole('main', { name: 'Explorer' });
+    for (const n of ['Threat Actor Group', 'Threat Actor Individual', 'Channel', 'Narrative', 'Country', 'City']) {
+      await expect(main.getByRole('button', { name: n, exact: true })).toBeVisible();
+    }
+    await expect(page.getByRole('region', { name: 'Checks' })).toContainText('links found');
+  });
+});

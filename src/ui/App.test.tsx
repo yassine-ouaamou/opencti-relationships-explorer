@@ -35,3 +35,19 @@ describe('App', () => {
     expect(window.location.search).toContain('filter=observables');
   });
 });
+
+describe('App use cases', () => {
+  it('opens the use-case view from the link and lists FIMI', () => {
+    window.history.replaceState(null, '', '/?view=usecases');
+    render(<App />);
+    expect(within(screen.getByRole('navigation', { name: 'Use cases' })).getByRole('button', { name: /FIMI/ })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('region', { name: 'Checks' })).toHaveTextContent(/links found/);
+  });
+
+  it('switching tab updates the link', async () => {
+    window.history.replaceState(null, '', '/');
+    render(<App />);
+    await userEvent.click(screen.getByRole('tab', { name: 'Use cases' }));
+    expect(window.location.search).toBe('?view=usecases');
+  });
+});
