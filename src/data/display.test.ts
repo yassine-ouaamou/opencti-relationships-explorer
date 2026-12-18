@@ -8,7 +8,7 @@ describe('display data', () => {
     expect(missing).toEqual([]);
   });
 
-  it('keeps all observables in the Observations group', () => {
+  it('keeps all observables in the Observables group', () => {
     schema.types.filter((t) => t.kind === 'observable').forEach((t) => expect(groupFor(t.name).id, t.name).toBe('observations'));
   });
 

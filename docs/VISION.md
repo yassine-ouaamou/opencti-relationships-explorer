@@ -89,7 +89,7 @@ Migration into OpenCTI = replace the data adapter, mount `ui/` as a route.
 
 ## Decisions from mock-up 2
 
-- **Grouped boxes: use-case views first.** Use-case views use fixed category boxes in fixed slots (Explore grouping is a backlog toggle, see Later): Techniques (top), Threats (left), Arsenal (center), Observations (right), Targets (bottom), Other (unframed), Containers (strip along the bottom). Groups are a fixed set, derived from OpenCTI navigation.
+- **Grouped boxes: use-case views first.** Use-case views use fixed category boxes in fixed slots (Explore grouping is a backlog toggle, see Later): Techniques (top), Threats (left), Arsenal (center), Observables (right), Targets (bottom), Other (unframed), Containers (strip along the bottom). Groups are a fixed set, derived from OpenCTI navigation.
 - **Use cases are hand-written** (see ADR 0005). First one: FIMI, from the user's diagram. Others (Ransomware, Phishing, Vulnerability management) are still to write.
 - **Edges.** Solid = standalone relationship. Dashed = nested reference stored inside an object (`language_refs`, `objects`), labeled "(nested)". Label sits on the line. Self-relationships are small loops. Amber `?` = not found in schema data.
 - **Containers.** Report, Grouping, Incident Response, RFI, RFT are drawn in the Containers strip, linked by one dashed "contains (objects)" edge. Note, Opinion, Observed-Data, Task are real containers but flagged `hidden` in a small display file and left out of the visual, with a footnote.

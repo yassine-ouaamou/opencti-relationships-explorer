@@ -21,8 +21,8 @@ describe('visibleTypes', () => {
 describe('Sidebar', () => {
   it('shows groups with their counts, without extra spaces', () => {
     render(<Sidebar {...props} />);
-    const obs = screen.getByRole('region', { name: 'Observations' });
-    expect(within(obs).getByText(/^OBSERVATIONS \(\d+\)$/)).toBeInTheDocument();
+    const obs = screen.getByRole('region', { name: 'Observables' });
+    expect(within(obs).getByText(/^OBSERVABLES \(\d+\)$/)).toBeInTheDocument();
   });
 
   it('lists every type with a readable label', () => {
