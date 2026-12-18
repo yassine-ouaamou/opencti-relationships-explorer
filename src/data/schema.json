@@ -2091,12 +2091,6 @@
   {
    "from": "Infrastructure",
    "rel": "consists-of",
-   "to": "Software",
-   "origin": "extended"
-  },
-  {
-   "from": "Infrastructure",
-   "rel": "consists-of",
    "to": "SSH-Key",
    "origin": "built-in"
   },

@@ -229,11 +229,22 @@ export function extract(src: string, commit: string): Schema {
     parents: parentsOf(name),
     container: containers.includes(name),
   }));
+  // The same link can be declared twice with different origins; keep the most standard one.
+  const rank = { 'built-in': 0, extended: 1, new: 2 } as const;
+  const dedupeRels = (list: Relationship[]): Relationship[] => {
+    const best = new Map<string, Relationship>();
+    for (const r of list) {
+      const k = `${r.from}|${r.rel}|${r.to}`;
+      const cur = best.get(k);
+      if (!cur || rank[r.origin] < rank[cur.origin]) best.set(k, r);
+    }
+    return [...best.values()];
+  };
   const byKey = (a: object, b: object) => JSON.stringify(a).localeCompare(JSON.stringify(b));
   return {
     source: { repo: 'OpenCTI-Platform/opencti', commit },
     types,
-    relationships: uniq(rels).sort(byKey),
+    relationships: dedupeRels(rels).sort(byKey),
     refs: uniq(keptRefs).sort(byKey),
     genericRels: genericRels.sort(),
     containerRef: objectsRef,
