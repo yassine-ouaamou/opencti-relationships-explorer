@@ -52,3 +52,9 @@ for (const [name, type] of [['malware', 'Malware'], ['report', 'Report'], ['infr
     await expect(page).toHaveScreenshot(`canvas-${name}.png`, { maxDiffPixelRatio: 0.002 });
   });
 }
+
+test('use case on canvas: FIMI', async ({ page }) => {
+  await open(page, 'canvas', '?view=usecases');
+  await page.waitForTimeout(300);
+  await expect(page).toHaveScreenshot('canvas-usecase-fimi.png', { maxDiffPixelRatio: 0.002 });
+});

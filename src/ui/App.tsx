@@ -27,7 +27,7 @@ export function App() {
         </Box>
         <Box sx={{ flex: 1, minHeight: 0, display: 'flex' }}>
           {state.view === 'usecases' ? (
-            <UseCaseView uc={state.uc} onUc={(uc) => update({ uc })} />
+            <UseCaseView uc={state.uc} onUc={(uc) => update({ uc })} renderer={state.renderer} />
           ) : (
             <>
           <Sidebar

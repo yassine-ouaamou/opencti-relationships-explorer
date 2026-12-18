@@ -1,13 +1,14 @@
 import { useMemo } from 'react';
 import { Alert, Box, List, ListItemButton, ListItemText, Typography } from '@mui/material';
 import { PLANNED_USE_CASES, USE_CASES } from '../data/usecases';
+import { CanvasGraph } from './canvas/CanvasGraph';
 import { ExploreGraph } from './ExploreGraph';
 import { tokens } from './theme';
 import { buildUseCaseGraph } from './useCaseGraph';
 
-interface Props { uc: string; onUc: (id: string) => void }
+interface Props { uc: string; onUc: (id: string) => void; renderer?: 'flow' | 'canvas' }
 
-export function UseCaseView({ uc, onUc }: Props) {
+export function UseCaseView({ uc, onUc, renderer = 'flow' }: Props) {
   const def = USE_CASES.find((u) => u.id === uc) ?? USE_CASES[0]!;
   const { graph, resolved } = useMemo(() => buildUseCaseGraph(def), [def]);
   const missing = resolved.checks.filter((c) => !c.found);
@@ -30,7 +31,9 @@ export function UseCaseView({ uc, onUc }: Props) {
       </Box>
       <Box component="main" aria-label="Explorer" sx={{ flex: 1, minWidth: 0, display: 'flex' }}>
         <Box sx={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 0 }}>
-          <ExploreGraph graph={graph} center={def.nodes[0]!.type} centerLabel={def.name} fitAll onSelect={() => undefined} />
+          {renderer === 'canvas'
+            ? <CanvasGraph graph={graph} center={def.id} centerLabel={def.name} onSelect={() => undefined} fixed />
+            : <ExploreGraph graph={graph} center={def.nodes[0]!.type} centerLabel={def.name} fitAll onSelect={() => undefined} />}
           <Box sx={{ position: 'absolute', top: 12, left: 12, zIndex: 5, maxWidth: 420, px: 1.5, py: 1, borderRadius: 2, bgcolor: tokens.layer1, border: `1px solid ${tokens.layer3}` }}>
             <Typography component="h2" sx={{ fontSize: 14, fontWeight: 600 }}>{def.name}</Typography>
             <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>{def.description}</Typography>
