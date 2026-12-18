@@ -16,11 +16,11 @@ interface Props {
 }
 
 export function visibleTypes(types: TypeInfo[], q: string, filter: TypeFilter): TypeInfo[] {
-  const needle = q.trim().toLowerCase();
+  const needle = q.trim().toLowerCase().replaceAll('-', ' ');
   return types.filter((t) => {
     if (filter === 'entities' && t.kind !== 'entity') return false;
     if (filter === 'observables' && t.kind !== 'observable') return false;
-    return !needle || t.name.toLowerCase().includes(needle) || labelFor(t.name).toLowerCase().includes(needle);
+    return !needle || t.name.toLowerCase().replaceAll('-', ' ').includes(needle) || labelFor(t.name).toLowerCase().includes(needle);
   });
 }
 

@@ -19,7 +19,7 @@ describe('DetailsPanel', () => {
   it('lists who touches the type, observables included, with a direction', () => {
     render(<DetailsPanel {...base} />);
     const who = screen.getByRole('region', { name: 'Who touches this type' });
-    expect(within(who).getByRole('button', { name: /Domain-Name/ })).toBeInTheDocument();
+    expect(within(who).getByRole('button', { name: /Domain Name/ })).toBeInTheDocument();
     expect(within(who).getByRole('button', { name: /Threat Actor Group/ })).toBeInTheDocument();
     expect(within(who).queryByRole('button', { name: /Language/ })).toBeNull();
   });

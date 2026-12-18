@@ -40,7 +40,7 @@ export interface Resolved {
 const isGroup = (e: string) => e.startsWith('@');
 const isSet = (e: string) => e.startsWith('set:');
 
-export function resolveUseCase(def: UseCaseDef, model: Model, groupOf: (type: string) => string): Resolved {
+export function resolveUseCase(def: UseCaseDef, model: Model, groupOf: (type: string) => string, label: (type: string) => string = (t) => t): Resolved {
   const errors: string[] = [];
   const shown = new Set(def.nodes.map((n) => n.type));
   def.nodes.forEach((n) => { if (!model.type(n.type)) errors.push(`Unknown type: ${n.type}`); });
@@ -75,7 +75,8 @@ export function resolveUseCase(def: UseCaseDef, model: Model, groupOf: (type: st
   };
 
   for (const l of def.links) {
-    const text = `${l.from} ${l.rel} ${l.to}`;
+    const pretty = (e: string) => (isGroup(e) || isSet(e) ? e : label(e));
+    const text = `${pretty(l.from)} ${l.rel} ${pretty(l.to)}`;
     const fromM = members(l.from), toM = members(l.to);
     const groupLevel = isGroup(l.from) || isGroup(l.to);
     if (!fromM.length || !toM.length) { checks.push({ text, found: false }); continue; }

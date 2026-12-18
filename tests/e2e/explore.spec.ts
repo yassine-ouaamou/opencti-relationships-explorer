@@ -19,7 +19,7 @@ test.describe('Explore', () => {
 
   test('clicking a neighbor in the graph selects it', async ({ page }) => {
     await page.goto('./?type=Domain-Name');
-    await page.getByRole('main', { name: 'Explorer' }).getByRole('button', { name: 'IPv4-Addr', exact: true }).click();
+    await page.getByRole('main', { name: 'Explorer' }).getByRole('button', { name: 'IPv4 Addr', exact: true }).click();
     await expect(page).toHaveURL(/type=IPv4-Addr/);
   });
 
@@ -39,7 +39,7 @@ test.describe('Explore', () => {
   test('observables are in the list and have links', async ({ page }) => {
     await page.goto('./?type=Domain-Name');
     const graph = page.getByRole('main', { name: 'Explorer' });
-    await expect(graph.getByRole('button', { name: 'IPv4-Addr', exact: true })).toBeVisible();
+    await expect(graph.getByRole('button', { name: 'IPv4 Addr', exact: true })).toBeVisible();
   });
 });
 
@@ -55,7 +55,7 @@ test.describe('Details panel', () => {
   test('lists who touches the type and opens one', async ({ page }) => {
     await page.goto('./?type=Domain-Name');
     const who = page.getByRole('region', { name: 'Who touches this type' });
-    await who.getByRole('button', { name: /IPv4-Addr/ }).click();
+    await who.getByRole('button', { name: /IPv4 Addr/ }).click();
     await expect(page).toHaveURL(/type=IPv4-Addr/);
   });
 });

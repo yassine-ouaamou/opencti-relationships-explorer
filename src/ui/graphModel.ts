@@ -4,7 +4,7 @@ import { radialLayout } from '../core/layout';
 import { schema } from '../data';
 import { GROUPS, HIDDEN_CONTAINERS, groupFor, labelFor } from '../data/display';
 
-export const NODE_W = 164;
+export const NODE_W = 212;
 export const NODE_H = 36;
 export const STRIP_PAD = 16;
 export const ANY_ID = '__any__';
@@ -71,7 +71,7 @@ export function buildGraph(type: string, model: Model = defaultModel()): Graph {
   const nodes: GraphNode[] = [];
   const typeNode = (id: string, selected: boolean): GraphNode => {
     const p = pos.get(id)!, g = groupFor(id);
-    return { id, label: labelFor(id), title: id, group: g.id, color: g.color, x: p.x - NODE_W / 2, y: p.y - NODE_H / 2, w: NODE_W, h: NODE_H, selected, kind: 'type' };
+    return { id, label: labelFor(id), title: labelFor(id), group: g.id, color: g.color, x: p.x - NODE_W / 2, y: p.y - NODE_H / 2, w: NODE_W, h: NODE_H, selected, kind: 'type' };
   };
   nodes.push(typeNode(type, true));
   ringIds.forEach((id) => nodes.push(typeNode(id, false)));
@@ -115,7 +115,7 @@ export function buildGraph(type: string, model: Model = defaultModel()): Graph {
     nodes.push({ id: STRIP_ID, label: 'Containers', title: 'Containers', group: 'containers', color: groupFor('Report').color, x: sx, y: sy, w: stripW, h: NODE_H + 2 * STRIP_PAD, selected: false, kind: 'strip' });
     visibleContainers.forEach((c, i) => {
       const g = groupFor(c);
-      nodes.push({ id: c, label: labelFor(c), title: c, group: g.id, color: g.color, x: sx + STRIP_PAD + i * (NODE_W + 12), y: sy + STRIP_PAD, w: NODE_W, h: NODE_H, selected: false, kind: 'type' });
+      nodes.push({ id: c, label: labelFor(c), title: labelFor(c), group: g.id, color: g.color, x: sx + STRIP_PAD + i * (NODE_W + 12), y: sy + STRIP_PAD, w: NODE_W, h: NODE_H, selected: false, kind: 'type' });
     });
     edges.push({ id: `containers->${type}`, source: STRIP_ID, target: type, label: 'contains (objects)', title: 'Containers can hold this type through the objects reference', arrowEnd: true, arrowStart: false, dashed: true, loop: false });
   }

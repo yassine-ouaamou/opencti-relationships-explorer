@@ -63,8 +63,5 @@ export function groupFor(type: string): Group {
 export const hasGroup = (type: string): boolean => groupOf.has(type);
 
 export function labelFor(type: string): string {
-  const known = labelOverrides[type];
-  if (known) return known;
-  const t = schema.types.find((x) => x.name === type);
-  return t?.kind === 'observable' ? type : type.replaceAll('-', ' ');
+  return labelOverrides[type] ?? type.replaceAll('-', ' ');
 }

@@ -7,13 +7,14 @@ import { GROUPS, groupFor, labelFor } from '../data/display';
 import { NODE_H, NODE_W, type Graph, type GraphEdge, type GraphNode } from './graphModel';
 
 export const boxId = (group: string) => `box:${group}`;
+const pretty = (e: string) => (e.startsWith('@') ? GROUPS.find((g) => g.id === e.slice(1))?.label ?? e : e.startsWith('set:') ? e.slice(4) : labelFor(e));
 const endpoint = (e: string) => (e.startsWith('@') ? boxId(e.slice(1)) : e);
 
 export interface UseCaseGraph { graph: Graph; resolved: Resolved }
 
 export function buildUseCaseGraph(def: UseCaseDef, model: Model = createModel(schema)): UseCaseGraph {
   const groupOf = (t: string) => groupFor(t).id;
-  const resolved = resolveUseCase(def, model, groupOf);
+  const resolved = resolveUseCase(def, model, groupOf, labelFor);
 
   const byGroup = new Map<string, UseCaseDef['nodes']>();
   for (const n of def.nodes) byGroup.set(groupOf(n.type), [...(byGroup.get(groupOf(n.type)) ?? []), n]);
@@ -32,7 +33,7 @@ export function buildUseCaseGraph(def: UseCaseDef, model: Model = createModel(sc
     const p = layout.items.get(n.type);
     if (!p) continue;
     const g = groupFor(n.type);
-    nodes.push({ id: n.type, label: labelFor(n.type), title: n.type, group: g.id, color: g.color, x: p.x, y: p.y, w: NODE_W, h: NODE_H, selected: false, kind: 'type' });
+    nodes.push({ id: n.type, label: labelFor(n.type), title: labelFor(n.type), group: g.id, color: g.color, x: p.x, y: p.y, w: NODE_W, h: NODE_H, selected: false, kind: 'type' });
   }
 
   const edges: GraphEdge[] = resolved.edges.map((e, i) => ({
@@ -40,7 +41,7 @@ export function buildUseCaseGraph(def: UseCaseDef, model: Model = createModel(sc
     source: endpoint(e.from),
     target: endpoint(e.to),
     label: e.found ? e.rels.join(', ') : `${e.rels.join(', ')} ?`,
-    title: e.found ? `${e.from} ${e.rels.join(' / ')} ${e.to}` : `To check: ${e.from} ${e.rels.join(' / ')} ${e.to} is not in the OpenCTI schema`,
+    title: e.found ? `${pretty(e.from)} ${e.rels.join(' / ')} ${pretty(e.to)}` : `To check: ${pretty(e.from)} ${e.rels.join(' / ')} ${pretty(e.to)} is not in the OpenCTI schema`,
     arrowEnd: true,
     arrowStart: false,
     dashed: !e.found,

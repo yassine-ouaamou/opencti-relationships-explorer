@@ -57,3 +57,11 @@ describe('Sidebar', () => {
     expect(screen.getByText('No type matches.')).toBeInTheDocument();
   });
 });
+
+describe('visibleTypes search', () => {
+  it('finds a spaced or a dashed name', () => {
+    const names = (q: string) => visibleTypes(schema.types, q, 'all').map((t) => t.name);
+    expect(names('cryptocurrency wallet')).toContain('Cryptocurrency-Wallet');
+    expect(names('cryptocurrency-wallet')).toContain('Cryptocurrency-Wallet');
+  });
+});

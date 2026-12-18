@@ -113,8 +113,8 @@ export function createModel(schema: Schema): Model {
     containersFor: (name) => (byName.has(name) ? [...schema.containerRef.containers] : []),
     isContainer: (name) => byName.get(name)?.container ?? false,
     search: (query) => {
-      const q = query.trim().toLowerCase();
-      return q ? schema.types.filter((t) => t.name.toLowerCase().includes(q)) : schema.types;
+      const q = query.trim().toLowerCase().replaceAll('-', ' ');
+      return q ? schema.types.filter((t) => t.name.toLowerCase().replaceAll('-', ' ').includes(q)) : schema.types;
     },
   };
 }

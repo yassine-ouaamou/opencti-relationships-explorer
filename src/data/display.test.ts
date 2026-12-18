@@ -32,7 +32,22 @@ describe('display data', () => {
   it('writes readable labels', () => {
     expect(labelFor('Case-Rfi')).toBe('Request for Information');
     expect(labelFor('Attack-Pattern')).toBe('Attack Pattern');
-    expect(labelFor('IPv4-Addr')).toBe('IPv4-Addr');
     expect(labelFor('Country')).toBe('Country');
+  });
+});
+
+describe('display labels', () => {
+  it('shows no dash in any type name', () => {
+    schema.types.forEach((t) => expect(labelFor(t.name), t.name).not.toContain('-'));
+  });
+  it('spaces the names people asked for', () => {
+    expect(labelFor('Cryptocurrency-Wallet')).toBe('Cryptocurrency Wallet');
+    expect(labelFor('Administrative-Area')).toBe('Administrative Area');
+    expect(labelFor('IPv4-Addr')).toBe('IPv4 Addr');
+    expect(labelFor('Domain-Name')).toBe('Domain Name');
+  });
+  it('keeps the written overrides', () => {
+    expect(labelFor('Url')).toBe('URL');
+    expect(labelFor('Case-Rfi')).toBe('Request for Information');
   });
 });
