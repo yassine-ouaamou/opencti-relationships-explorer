@@ -1,6 +1,6 @@
 import { Box, CssBaseline, ThemeProvider, Typography } from '@mui/material';
 import { schema } from '../data';
-import { labelFor } from '../data/display';
+import { ExploreView } from './ExploreView';
 import { Sidebar } from './Sidebar';
 import { theme, tokens } from './theme';
 import { useExplorerState } from './useExplorerState';
@@ -27,8 +27,8 @@ export function App() {
             onQuery={(q) => update({ q })}
             onFilter={(filter) => update({ filter })}
           />
-          <Box component="main" sx={{ flex: 1, minWidth: 0, p: 3 }}>
-            <Typography component="h2" sx={{ fontSize: 19, fontWeight: 700 }}>{labelFor(state.type)}</Typography>
+          <Box component="main" aria-label="Explorer" sx={{ flex: 1, minWidth: 0, display: 'flex' }}>
+            <ExploreView type={state.type} generic={state.generic} onGeneric={(generic) => update({ generic })} onSelect={(type) => update({ type })} />
           </Box>
         </Box>
       </Box>

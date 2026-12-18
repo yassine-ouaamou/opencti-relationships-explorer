@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('Explore', () => {
+  test('opens on Malware with its neighbors around it', async ({ page }) => {
+    await page.goto('./');
+    const graph = page.getByRole('main', { name: 'Explorer' });
+    await expect(graph.getByRole('button', { name: 'Malware', exact: true })).toBeVisible();
+    await expect(graph.getByRole('button', { name: 'Intrusion Set', exact: true })).toHaveCount(1);
+    await expect(graph.getByRole('button', { name: 'Threat Actor Group', exact: true })).toHaveCount(1);
+    await expect(graph.getByRole('button', { name: 'Threat Actor Individual', exact: true })).toHaveCount(1);
+  });
+
+  test('keeps the selected type in the URL and opens it from a link', async ({ page }) => {
+    await page.goto('./?type=Narrative');
+    await expect(page.getByRole('complementary', { name: 'Types' }).getByRole('button', { name: 'Narrative', exact: true })).toHaveAttribute('aria-current', 'true');
+    await page.getByRole('complementary', { name: 'Types' }).getByRole('button', { name: 'Tool', exact: true }).click();
+    await expect(page).toHaveURL(/type=Tool/);
+  });
+
+  test('clicking a neighbor in the graph selects it', async ({ page }) => {
+    await page.goto('./?type=Domain-Name');
+    await page.getByRole('main', { name: 'Explorer' }).getByRole('button', { name: 'IPv4-Addr', exact: true }).click();
+    await expect(page).toHaveURL(/type=IPv4-Addr/);
+  });
+
+  test('related-to is hidden by default and can be shown', async ({ page }) => {
+    await page.goto('./?type=Language');
+    const graph = page.getByRole('main', { name: 'Explorer' });
+    await expect(graph.getByRole('button', { name: 'Malware', exact: true })).toHaveCount(0);
+    await page.getByRole('switch').check();
+    await expect(page).toHaveURL(/generic=1/);
+    await expect(graph.getByRole('button', { name: 'Malware', exact: true })).toBeVisible();
+  });
+
+  test('a container shows what it contains, never an empty graph', async ({ page }) => {
+    await page.goto('./?type=Report');
+    await expect(page.getByRole('main', { name: 'Explorer' }).getByRole('button', { name: 'Any type', exact: true })).toBeVisible();
+  });
+
+  test('observables are in the list and have links', async ({ page }) => {
+    await page.goto('./?type=Domain-Name');
+    const graph = page.getByRole('main', { name: 'Explorer' });
+    await expect(graph.getByRole('button', { name: 'IPv4-Addr', exact: true })).toBeVisible();
+  });
+});
