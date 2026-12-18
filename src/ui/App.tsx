@@ -17,7 +17,7 @@ export function App() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
-        <Box component="header" sx={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 2, px: 2.5, py: 1.375, bgcolor: tokens.layer1, borderBottom: `1px solid ${tokens.layer3}` }}>
+        <Box component="header" sx={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 2, px: 2.5, py: 1.25, bgcolor: tokens.layer1, borderBottom: `1px solid ${tokens.layer3}` }}>
           <Typography component="h1" sx={{ fontWeight: 600, fontSize: 15 }}>OpenCTI Relationship Explorer</Typography>
           <Tabs value={state.view} onChange={(_, view) => update({ view })} aria-label="View" sx={{ minHeight: 0, '& .MuiTab-root': { minHeight: 0, py: 0.75, textTransform: 'none' } }}>
             <Tab value="explore" label="Explore" />
