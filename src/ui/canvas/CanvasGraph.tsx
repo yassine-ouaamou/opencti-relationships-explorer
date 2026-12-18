@@ -1,0 +1,101 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import ForceGraph2D, { type ForceGraphMethods, type LinkObject, type NodeObject } from 'react-force-graph-2d';
+import { Box, Button } from '@mui/material';
+import { CenterFocusStrongOutlined } from '@mui/icons-material';
+import type { Graph, GraphNode } from '../graphModel';
+import { tokens } from '../theme';
+import { AccessibleList } from './AccessibleList';
+import { glyphFor } from './glyphs';
+import { paintHitArea, paintNode } from './painter';
+
+interface N extends NodeObject { id: string; node: GraphNode }
+interface L extends LinkObject<N> { dashed: boolean }
+
+interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void }
+
+/**
+ * The graph on a canvas (react-force-graph-2d). Layout is ours: every node is pinned where `Graph` puts it and
+ * the force simulation does not run, so the picture is the same each time. Links are plain lines for now.
+ */
+function Inner({ graph, center, centerLabel, onSelect }: Props) {
+  const ref = useRef<ForceGraphMethods<N, L> | undefined>(undefined);
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [ready, setReady] = useState(false);
+  const lastView = useRef('');
+  const fitted = useRef(false);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const read = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const data = useMemo(() => {
+    const nodes: N[] = graph.nodes.map((node) => {
+      const x = node.x + node.w / 2, y = node.y + node.h / 2;
+      return { id: node.id, node, x, y, fx: x, fy: y };
+    });
+    const links: L[] = graph.edges.map((e) => ({ source: e.source, target: e.target, dashed: e.dashed }));
+    return { nodes, links };
+  }, [graph]);
+
+  // Fit once the canvas has its real size (fitting earlier cuts the picture off).
+  const fit = useCallback(() => {
+    if (!ref.current || size.w === 0) return;
+    ref.current.zoomToFit(0, 60);
+    fitted.current = true; // `ready` is raised by the next drawn frame, which shows the fitted view
+  }, [size.w]);
+  useEffect(() => { const id = requestAnimationFrame(fit); return () => cancelAnimationFrame(id); }, [fit, size.h]);
+
+  // Test support: where each node sits on screen for the current pan and zoom (`data-positions`), so
+  // end-to-end tests can click the canvas. Written straight to the element, and only when the view moved.
+  const publishPositions = () => {
+    const g = ref.current, el = box.current;
+    if (!g || !el || size.w === 0) return;
+    if (fitted.current) setReady(true);
+    const k = g.zoom(), c = g.centerAt();
+    const key = `${k}|${c.x}|${c.y}|${size.w}|${size.h}`;
+    if (key === lastView.current) return;
+    lastView.current = key;
+    el.dataset.positions = JSON.stringify(Object.fromEntries(data.nodes.map((n) => [n.id, { x: Math.round(((n.x ?? 0) - c.x) * k + size.w / 2), y: Math.round(((n.y ?? 0) - c.y) * k + size.h / 2) }])));
+  };
+
+  const centerOn = () => {
+    const n = data.nodes.find((x) => x.id === center);
+    if (!n || !ref.current) return;
+    ref.current.centerAt(n.x, n.y, 300);
+    ref.current.zoom(1.2, 300);
+  };
+
+  return (
+    <Box ref={box} data-testid="canvas-graph" data-ready={ready ? 'true' : 'false'} sx={{ position: 'absolute', inset: '0 0 40px 0', bgcolor: tokens.layer0 }}>
+      {size.w > 0 && (
+        <ForceGraph2D<N, L>
+          ref={ref} graphData={data} width={size.w} height={size.h} backgroundColor={tokens.layer0}
+          cooldownTicks={0} warmupTicks={0} minZoom={0.2} maxZoom={4}
+          nodeCanvasObject={(n, ctx, scale) => paintNode(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale, glyphFor(n.id))}
+          nodePointerAreaPaint={(n, color, ctx) => paintHitArea(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, color)}
+          nodeLabel={(n) => n.node.title}
+          linkColor={() => '#8aa4d6'} linkWidth={1.6} linkLineDash={(l) => (l.dashed ? [6, 4] : null)}
+          linkDirectionalArrowLength={8} linkDirectionalArrowRelPos={0.92} linkDirectionalArrowColor={() => '#8aa4d6'}
+          onNodeClick={(n) => { if (n.node.kind === 'type' && !n.node.selected) onSelect(n.id); }}
+          onEngineStop={fit} onRenderFramePost={publishPositions}
+        />
+      )}
+      <Box sx={{ position: 'absolute', top: 12, right: 12, zIndex: 5 }}>
+        <Button size="small" variant="outlined" startIcon={<CenterFocusStrongOutlined />} onClick={centerOn} aria-label={`Center on ${centerLabel}`} title={`Back to ${centerLabel}`}>Center</Button>
+      </Box>
+      <AccessibleList nodes={graph.nodes} onSelect={onSelect} />
+    </Box>
+  );
+}
+
+/** Remounts when the centre type changes, so the view fits again. */
+export function CanvasGraph(props: Props) {
+  return <Inner key={props.center} {...props} />;
+}

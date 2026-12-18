@@ -1,45 +1,69 @@
 import { expect, test } from '@playwright/test';
+import { open, pick, RENDERERS } from './renderers';
 
-test.describe('Explore', () => {
-  test('opens on Malware with its neighbors around it', async ({ page }) => {
-    await page.goto('./');
-    const graph = page.getByRole('main', { name: 'Explorer' });
-    await expect(graph.getByRole('button', { name: 'Malware', exact: true })).toBeVisible();
-    await expect(graph.getByRole('button', { name: 'Intrusion Set', exact: true })).toHaveCount(1);
-    await expect(graph.getByRole('button', { name: 'Threat Actor Group', exact: true })).toHaveCount(1);
-    await expect(graph.getByRole('button', { name: 'Threat Actor Individual', exact: true })).toHaveCount(1);
+for (const renderer of RENDERERS) {
+  test.describe(`Explore (${renderer})`, () => {
+    test('opens on Malware with its neighbors around it', async ({ page }) => {
+      await open(page, renderer);
+      const graph = page.getByRole('main', { name: 'Explorer' });
+      await expect(graph.getByRole('button', { name: 'Malware', exact: true })).toBeVisible();
+      await expect(graph.getByRole('button', { name: 'Intrusion Set', exact: true })).toHaveCount(1);
+      await expect(graph.getByRole('button', { name: 'Threat Actor Group', exact: true })).toHaveCount(1);
+      await expect(graph.getByRole('button', { name: 'Threat Actor Individual', exact: true })).toHaveCount(1);
+    });
+
+    test('keeps the selected type in the URL and opens it from a link', async ({ page }) => {
+      await open(page, renderer, '?type=Narrative');
+      await expect(page.getByRole('complementary', { name: 'Types' }).getByRole('button', { name: 'Narrative', exact: true })).toHaveAttribute('aria-current', 'true');
+      await page.getByRole('complementary', { name: 'Types' }).getByRole('button', { name: 'Tool', exact: true }).click();
+      await expect(page).toHaveURL(/type=Tool/);
+      if (renderer === 'canvas') await expect(page).toHaveURL(/renderer=canvas/);
+    });
+
+    test('selecting a neighbor in the graph opens it', async ({ page }) => {
+      await open(page, renderer, '?type=Domain-Name');
+      await pick(page, renderer, 'IPv4 Addr');
+      await expect(page).toHaveURL(/type=IPv4-Addr/);
+    });
+
+    test('has no related-to switch, and an old generic link still opens', async ({ page }) => {
+      await open(page, renderer, '?type=Language&generic=1');
+      await expect(page.getByRole('switch')).toHaveCount(0);
+      const graph = page.getByRole('main', { name: 'Explorer' });
+      await expect(graph.getByRole('button', { name: 'Channel', exact: true })).toBeVisible();
+      await expect(graph.getByRole('button', { name: 'Malware', exact: true })).toHaveCount(0);
+    });
+
+    test('a container shows what it contains, never an empty graph', async ({ page }) => {
+      await open(page, renderer, '?type=Report');
+      await expect(page.getByRole('main', { name: 'Explorer' }).getByRole('button', { name: 'Any type', exact: true })).toBeVisible();
+    });
+
+    test('observables are in the list and have links', async ({ page }) => {
+      await open(page, renderer, '?type=Domain-Name');
+      const graph = page.getByRole('main', { name: 'Explorer' });
+      await expect(graph.getByRole('button', { name: 'IPv4 Addr', exact: true })).toBeVisible();
+    });
+  });
+}
+
+test.describe('Explore (canvas only)', () => {
+  test('clicking a node on the canvas selects it, clicking the background does nothing', async ({ page }) => {
+    await open(page, 'canvas', '?type=Malware');
+    const box = (await page.getByTestId('canvas-graph').boundingBox())!;
+    const positions = JSON.parse((await page.getByTestId('canvas-graph').getAttribute('data-positions'))!) as Record<string, { x: number; y: number }>;
+    await page.mouse.click(box.x + 8, box.y + box.height - 8);
+    await expect(page).toHaveURL(/type=Malware/);
+    const p = positions['Intrusion-Set']!;
+    await page.mouse.click(box.x + p.x, box.y + p.y);
+    await expect(page).toHaveURL(/type=Intrusion-Set/);
   });
 
-  test('keeps the selected type in the URL and opens it from a link', async ({ page }) => {
-    await page.goto('./?type=Narrative');
-    await expect(page.getByRole('complementary', { name: 'Types' }).getByRole('button', { name: 'Narrative', exact: true })).toHaveAttribute('aria-current', 'true');
-    await page.getByRole('complementary', { name: 'Types' }).getByRole('button', { name: 'Tool', exact: true }).click();
-    await expect(page).toHaveURL(/type=Tool/);
-  });
-
-  test('clicking a neighbor in the graph selects it', async ({ page }) => {
-    await page.goto('./?type=Domain-Name');
-    await page.getByRole('main', { name: 'Explorer' }).getByRole('button', { name: 'IPv4 Addr', exact: true }).click();
-    await expect(page).toHaveURL(/type=IPv4-Addr/);
-  });
-
-  test('has no related-to switch, and an old generic link still opens', async ({ page }) => {
-    await page.goto('./?type=Language&generic=1');
-    await expect(page.getByRole('switch')).toHaveCount(0);
-    const graph = page.getByRole('main', { name: 'Explorer' });
-    await expect(graph.getByRole('button', { name: 'Channel', exact: true })).toBeVisible();
-    await expect(graph.getByRole('button', { name: 'Malware', exact: true })).toHaveCount(0);
-  });
-
-  test('a container shows what it contains, never an empty graph', async ({ page }) => {
-    await page.goto('./?type=Report');
-    await expect(page.getByRole('main', { name: 'Explorer' }).getByRole('button', { name: 'Any type', exact: true })).toBeVisible();
-  });
-
-  test('observables are in the list and have links', async ({ page }) => {
-    await page.goto('./?type=Domain-Name');
-    const graph = page.getByRole('main', { name: 'Explorer' });
-    await expect(graph.getByRole('button', { name: 'IPv4 Addr', exact: true })).toBeVisible();
+  test('the centre node is marked current and Center keeps working', async ({ page }) => {
+    await open(page, 'canvas', '?type=Tool');
+    await expect(page.getByRole('main', { name: 'Explorer' }).getByRole('button', { name: 'Tool', exact: true })).toHaveAttribute('aria-current', 'true');
+    await page.getByRole('button', { name: 'Center on Tool' }).click();
+    await expect(page.getByTestId('canvas-graph')).toHaveAttribute('data-ready', 'true');
   });
 });
 
