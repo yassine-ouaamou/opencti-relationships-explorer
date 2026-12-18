@@ -5,6 +5,7 @@ import { ExploreView } from './ExploreView';
 import { defaultModel } from './graphModel';
 import { Sidebar } from './Sidebar';
 import { theme, tokens } from './theme';
+import { ForceSpike } from '../spike/ForceSpike';
 import { UseCaseView } from './UseCaseView';
 import { useExplorerState } from './useExplorerState';
 
@@ -13,6 +14,8 @@ const model = defaultModel();
 
 export function App() {
   const [state, update] = useExplorerState(typeNames);
+  // Spike for issue #30 only; remove with the spike.
+  if (new URLSearchParams(window.location.search).get('spike') === 'force') return <ForceSpike />;
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
