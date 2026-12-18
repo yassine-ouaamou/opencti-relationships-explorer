@@ -1,8 +1,37 @@
+import { Box, CssBaseline, ThemeProvider, Typography } from '@mui/material';
+import { schema } from '../data';
+import { labelFor } from '../data/display';
+import { Sidebar } from './Sidebar';
+import { theme, tokens } from './theme';
+import { useExplorerState } from './useExplorerState';
+
+const typeNames = schema.types.map((t) => t.name);
+
 export function App() {
+  const [state, update] = useExplorerState(typeNames);
   return (
-    <main>
-      <h1>OpenCTI Relationship Explorer</h1>
-      <p>Work in progress.</p>
-    </main>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <Box sx={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <Box component="header" sx={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 2, px: 2.5, py: 1.25, bgcolor: tokens.layer1, borderBottom: `1px solid ${tokens.layer3}` }}>
+          <Typography component="h1" sx={{ fontWeight: 600, fontSize: 15 }}>OpenCTI Relationship Explorer</Typography>
+          <Typography sx={{ ml: 'auto', fontSize: 12, color: 'text.secondary' }}>Schema from OpenCTI {schema.source.commit}</Typography>
+        </Box>
+        <Box sx={{ flex: 1, minHeight: 0, display: 'flex' }}>
+          <Sidebar
+            types={schema.types}
+            selected={state.type}
+            q={state.q}
+            filter={state.filter}
+            onSelect={(type) => update({ type })}
+            onQuery={(q) => update({ q })}
+            onFilter={(filter) => update({ filter })}
+          />
+          <Box component="main" sx={{ flex: 1, minWidth: 0, p: 3 }}>
+            <Typography component="h2" sx={{ fontSize: 19, fontWeight: 700 }}>{labelFor(state.type)}</Typography>
+          </Box>
+        </Box>
+      </Box>
+    </ThemeProvider>
   );
 }
