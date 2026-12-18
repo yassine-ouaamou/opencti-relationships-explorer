@@ -19,3 +19,13 @@ See `docs/VISION.md` for the plan and `docs/decisions/` for decisions.
 - `src/ui/` React components.
 - `scripts/` extraction from OpenCTI source (run by hand).
 - `legacy/` the old app, kept until the new one is live.
+
+## Refreshing the schema (by hand)
+
+```bash
+git clone --depth 1 https://github.com/OpenCTI-Platform/opencti.git /tmp/opencti
+SHA=$(git -C /tmp/opencti rev-parse --short HEAD)
+node scripts/extract-schema.ts /tmp/opencti/opencti-platform/opencti-graphql/src "$SHA"
+```
+
+This rewrites `src/data/schema.json`. The script only reads OpenCTI source; it never runs it.
