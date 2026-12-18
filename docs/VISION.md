@@ -96,3 +96,17 @@ Migration into OpenCTI = replace the data adapter, mount `ui/` as a route.
 - **Nested refs are included** in the data and drawn.
 - **Icons.** Real app uses OpenCTI's own icon mapping (`ItemIcon`, `filigran-icon`). A CI test lists types without an icon. Known gaps: generic observables, Language, Note, Opinion, Observed-Data, Task. Origin and license of the old `v2/icons` SVGs are unverified.
 - **No type collapsing.** Sub-types stay separate: Threat Actor, Threat Actor Group and Threat Actor Individual are three nodes; same for Location and its sub-types. The FIMI diagram uses only parent types, so those links need review against the sub-types when the use case is written.
+
+## Decisions made while building v1
+
+- **Icons mirror OpenCTI.** MUI icons plus mdi-material-ui, as OpenCTI does. OpenCTI draws every observable with one hexagon, so v1 does too. Distinct observable icons are issue #23 (later). A test lists types that fall back to a generic icon.
+- **`related-to` hidden by default**, behind a switch (URL `generic=1`). It is generic any-to-any, so showing it would turn every star into a hairball.
+- **Old app lives in `legacy/`**, untouched.
+- **Filigran design system not adopted yet.** It needs a Tailwind v4 pipeline. v1 uses MUI with a dark theme using FDS token values. Tracked in issue #22.
+- **Schema extraction** reads OpenCTI source with the TypeScript compiler API (`scripts/extract-schema.ts`, tested on fixtures). Result in `src/data/schema.json` with the OpenCTI commit it came from. Refresh is manual for now (README). No GraphQL adapter and no weekly sync PR in v1.
+- **`Feedback` is hidden** from the containers strip, like Note, Opinion, Observed-Data and Task.
+- **Link descriptions are drafts** (`src/data/descriptions.ts`). The owner must review them.
+- **FIMI finding:** OpenCTI has `Channel uses Language`. There is no `language_refs` reference in the extracted commit, unlike the diagram. FIMI uses `uses`.
+- **Use-case view (issue #1)** is live: fixed group boxes, sub-types as separate nodes, links checked against the schema. A link missing from the schema is drawn dashed with `?` and listed under "to check". Group-level links (`@threats uses @techniques`) draw one edge between boxes.
+- **Matrix view removed** (user decision).
+- **Tests:** unit and component (Vitest, jsdom), end-to-end and accessibility (Playwright, axe). CI runs lint, typecheck, unit tests and build. `deploy.yml` publishes `dist` to GitHub Pages (set Pages source to "GitHub Actions" once).

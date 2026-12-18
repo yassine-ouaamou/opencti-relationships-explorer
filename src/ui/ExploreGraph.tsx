@@ -109,7 +109,7 @@ const edgeTypes = { link: LinkEdge, loop: LoopEdge };
 function CenterButton({ id, label }: { id: string; label: string }) {
   const { fitView } = useReactFlow();
   return (
-    <Tooltip title={`Back to ${label}`}>
+    <Tooltip title={`Back to ${label}`} describeChild>
       <Button size="small" variant="outlined" startIcon={<CenterFocusStrongOutlined />} onClick={() => fitView({ nodes: [{ id }], minZoom: 1, maxZoom: 1, duration: 300 })}>Center</Button>
     </Tooltip>
   );

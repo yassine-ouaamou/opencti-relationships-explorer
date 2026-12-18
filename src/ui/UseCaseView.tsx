@@ -15,7 +15,7 @@ export function UseCaseView({ uc, onUc }: Props) {
     <>
       <Box component="nav" aria-label="Use cases" sx={{ flex: 'none', width: 260, bgcolor: tokens.layer1, borderRight: `1px solid ${tokens.layer3}`, overflowY: 'auto', p: 1.5 }}>
         <Typography sx={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6, color: 'text.secondary', mb: 1 }}>Use cases</Typography>
-        <List dense disablePadding>
+        <List dense disablePadding component="div">
           {USE_CASES.map((u) => (
             <ListItemButton key={u.id} selected={u.id === def.id} aria-current={u.id === def.id ? 'true' : undefined} onClick={() => onUc(u.id)}>
               <ListItemText primary={u.name} />
