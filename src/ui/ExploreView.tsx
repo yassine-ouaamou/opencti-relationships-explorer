@@ -7,12 +7,13 @@ import { createModel } from '../core/model';
 import { schema } from '../data';
 import { cardFacts } from './canvas/cardFacts';
 import { buildGraph } from './graphModel';
+import type { PathGraph } from './pathGraph';
 import { groupCounts, hideGroups, toggleHidden } from './groupFilter';
 import { matchNodes } from './graphSearch';
 import { keyInfo, shortcutFor } from './shortcuts';
 import { tokens } from './theme';
 
-interface Props { type: string; hide: string[]; onHide: (hide: string[]) => void; onSelect: (type: string) => void; onExplain: (type: string, link: string) => void }
+interface Props { type: string; path: PathGraph | null; onPath: (to: string | null) => void; hide: string[]; onHide: (hide: string[]) => void; onSelect: (type: string) => void; onExplain: (type: string, link: string) => void }
 
 const model = createModel(schema);
 /** Height of the legend bar under the graph. */
@@ -22,8 +23,8 @@ const line = (dashed: boolean, color = '#8aa4d6') => (
   <svg width="34" height="8" aria-hidden><line x1="0" y1="4" x2="34" y2="4" stroke={color} strokeWidth="2" strokeDasharray={dashed ? '6 4' : undefined} /></svg>
 );
 
-export function ExploreView({ type, hide, onHide, onSelect, onExplain }: Props) {
-  const full = useMemo(() => buildGraph(type), [type]);
+export function ExploreView({ type, path, onPath, hide, onHide, onSelect, onExplain }: Props) {
+  const full = useMemo(() => (path ? path.graph : buildGraph(type)), [type, path]);
   const graph = useMemo(() => hideGroups(full, hide), [full, hide]);
   const counts = useMemo(() => groupCounts(full, hide), [full, hide]);
 
@@ -35,18 +36,20 @@ export function ExploreView({ type, hide, onHide, onSelect, onExplain }: Props) 
   const highlight = useMemo(() => (matches.length ? new Set(matches) : null), [matches]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (shortcutFor(keyInfo(e)) !== 'search') return;
+      const a = shortcutFor(keyInfo(e));
+      if (a === 'clear' && path) onPath(null);
+      if (a !== 'search') return;
       e.preventDefault();
       box.current?.focus();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
-  useEffect(() => { setQuery(''); setFrame(null); }, [type]);
-  const card = useMemo(() => ({ facts: (id: string) => cardFacts(model, id), onOpen: onSelect, onExplain }), [onSelect, onExplain]);
+  }, [path, onPath]);
+  useEffect(() => { setQuery(''); setFrame(null); }, [type, path]);
+  const card = useMemo(() => ({ facts: (id: string) => cardFacts(model, id), onOpen: onSelect, onExplain, onPath: path ? undefined : onPath, pathLabel: `Path from ${labelFor(type)}` }), [onSelect, onExplain, onPath, path, type]);
   return (
     <Box sx={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 0, '&:fullscreen': { bgcolor: tokens.layer0 } }}>
-      <CanvasGraph graph={graph} center={type} centerLabel={labelFor(type)} onSelect={onSelect} card={card} bottom={LEGEND_H} highlight={highlight} frame={frame} />
+      <CanvasGraph key={path ? path.paths.join('|') : type} graph={graph} center={type} centerLabel={labelFor(type)} onSelect={onSelect} card={card} bottom={LEGEND_H} highlight={highlight} frame={frame} />
       <Box sx={{ position: 'absolute', top: 12, left: 12, zIndex: 5, display: 'flex', alignItems: 'center', gap: 1 }}>
         <InputBase
           inputRef={box} value={query} placeholder="Search in graph  ( / )" onChange={(e) => setQuery(e.target.value)}

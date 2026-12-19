@@ -1,6 +1,9 @@
+import { useCallback, useMemo } from 'react';
 import { Box, CssBaseline, Tab, Tabs, ThemeProvider, Typography } from '@mui/material';
 import { schema } from '../data';
 import { DetailsPanel } from './DetailsPanel';
+import { PathPanel } from './PathPanel';
+import { buildPathGraph } from './pathGraph';
 import { ExploreView } from './ExploreView';
 import { defaultModel } from './graphModel';
 import { Sidebar } from './Sidebar';
@@ -13,6 +16,8 @@ const model = defaultModel();
 
 export function App() {
   const [state, update] = useExplorerState(typeNames);
+  const pathResult = useMemo(() => (state.path.length === 2 ? buildPathGraph(state.path[0]!, state.path[1]!, model) : null), [state.path]);
+  const onPath = useCallback((to: string | null) => update(to ? { path: [state.type, to] } : { path: [] }), [update, state.type]);
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
@@ -32,7 +37,7 @@ export function App() {
             <>
           <Sidebar
             types={schema.types}
-            selected={state.type}
+            selected={pathResult ? state.path[0]! : state.type}
             q={state.q}
             filter={state.filter}
             onSelect={(type) => update({ type })}
@@ -40,9 +45,13 @@ export function App() {
             onFilter={(filter) => update({ filter })}
           />
           <Box component="main" aria-label="Explorer" sx={{ flex: 1, minWidth: 0, display: 'flex' }}>
-            <ExploreView type={state.type} hide={state.hide} onHide={(hide) => update({ hide })} onSelect={(type) => update({ type })} onExplain={(type, link) => update({ type, link })} />
+            <ExploreView type={pathResult ? state.path[0]! : state.type} path={pathResult} onPath={onPath} hide={state.hide} onHide={(hide) => update({ hide })} onSelect={(type) => update({ type })} onExplain={(type, link) => update({ type, link })} />
           </Box>
+          {pathResult ? (
+            <PathPanel from={state.path[0]!} to={state.path[1]!} result={pathResult} onClose={() => onPath(null)} />
+          ) : (
           <DetailsPanel model={model} type={state.type} link={state.link} onLink={(link) => update({ link: link === state.link ? '' : link })} onSelect={(type) => update({ type })} />
+          )}
             </>
           )}
         </Box>
