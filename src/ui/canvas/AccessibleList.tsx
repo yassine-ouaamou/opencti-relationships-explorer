@@ -9,12 +9,12 @@ const visuallyHidden = {
  * per type, in the same order, Enter does what a click on the canvas does. Visually hidden (clipped, not
  * moved off-screen) so it stays focusable.
  */
-export function AccessibleList({ nodes, onSelect }: { nodes: GraphNode[]; onSelect: (id: string) => void }) {
+export function AccessibleList({ nodes, onSelect, onFocusNode }: { nodes: GraphNode[]; onSelect: (id: string) => void; onFocusNode?: (id: string | null) => void }) {
   return (
     <ul aria-label="Graph types" style={visuallyHidden}>
       {nodes.filter((n) => n.kind !== 'strip').map((n) => (
         <li key={n.id}>
-          <button type="button" aria-current={n.selected ? 'true' : undefined} aria-disabled={n.kind === 'any' ? true : undefined} title={n.title} onClick={() => n.kind === 'type' && !n.selected && onSelect(n.id)}>
+          <button type="button" aria-current={n.selected ? 'true' : undefined} aria-disabled={n.kind === 'any' ? true : undefined} title={n.title} onFocus={() => onFocusNode?.(n.id)} onBlur={() => onFocusNode?.(null)} onClick={() => n.kind === 'type' && !n.selected && onSelect(n.id)}>
             {n.label}
           </button>
         </li>

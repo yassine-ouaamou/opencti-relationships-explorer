@@ -96,3 +96,41 @@ test.describe('Use cases', () => {
     });
   }
 });
+
+test.describe('Focus mode (canvas)', () => {
+  test('keyboard focus on a type focuses it, and every type stays reachable', async ({ page }) => {
+    await open(page, 'canvas', '?type=Malware');
+    const graph = page.getByTestId('canvas-graph');
+    const list = page.getByRole('list', { name: 'Graph types' });
+    await list.getByRole('button', { name: 'Tool', exact: true }).focus();
+    await expect(graph).toHaveAttribute('data-focus', 'Tool');
+    await page.keyboard.press('Tab');
+    await expect(graph).not.toHaveAttribute('data-focus', 'Tool');
+    await expect(list.getByRole('button')).not.toHaveCount(0);
+  });
+
+  test('hovering a node focuses it and leaving clears it', async ({ page }) => {
+    await open(page, 'canvas', '?type=Malware');
+    const graph = page.getByTestId('canvas-graph');
+    const pos = JSON.parse((await graph.getAttribute('data-positions'))!) as Record<string, { x: number; y: number }>;
+    const box = (await graph.boundingBox())!;
+    await page.mouse.move(box.x + pos.Tool!.x, box.y + pos.Tool!.y);
+    await expect(graph).toHaveAttribute('data-focus', 'Tool');
+    await page.mouse.move(box.x + 5, box.y + box.height - 5);
+    await expect(graph).toHaveAttribute('data-focus', '');
+  });
+
+  test('a click pins focus in a use case and Escape clears it', async ({ page }) => {
+    await open(page, 'canvas', '?view=usecases');
+    const graph = page.getByTestId('canvas-graph');
+    const pos = JSON.parse((await graph.getAttribute('data-positions'))!) as Record<string, { x: number; y: number }>;
+    const box = (await graph.boundingBox())!;
+    await page.mouse.move(box.x + pos.Channel!.x, box.y + pos.Channel!.y); // the canvas picks what is under the pointer on move
+    await expect(graph).toHaveAttribute('data-focus', 'Channel'); // hover is picked up
+    await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(250);
+    await page.mouse.move(box.x + 5, box.y + box.height - 5);
+    await expect(graph).toHaveAttribute('data-focus', 'Channel');
+    await page.keyboard.press('Escape');
+    await expect(graph).toHaveAttribute('data-focus', '');
+  });
+});

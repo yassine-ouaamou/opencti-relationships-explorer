@@ -82,3 +82,13 @@ describe('paintHitArea', () => {
     expect(log).toEqual([]);
   });
 });
+
+describe('paintNode fade', () => {
+  it('draws a faded node at a fifth of the strength', () => {
+    const { ctx, log } = recorder();
+    paintNode(ctx, { x: 0, y: 0, node: base }, 1, glyph, 0.2);
+    expect(log.some((l) => /^globalAlpha=0\.04/.test(l))).toBe(true);
+    expect(log).toContain('globalAlpha=0.2');
+    expect(log).not.toContain('globalAlpha=1');
+  });
+});

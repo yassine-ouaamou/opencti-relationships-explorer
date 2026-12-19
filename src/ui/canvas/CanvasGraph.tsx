@@ -7,6 +7,7 @@ import type { Graph, GraphNode } from '../graphModel';
 import { tokens } from '../theme';
 import { AccessibleList } from './AccessibleList';
 import { glyphFor } from './glyphs';
+import { FADED_ALPHA, focusSet } from './focus';
 import { FAN_STEP, labelRect, layoutLink, paintLabel, paintLink, paintLinkHit, type DrawnLink } from './linkPainter';
 import { NODE_RADIUS, paintHitArea, paintNode, paintStrip } from './painter';
 
@@ -32,6 +33,18 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
   const fitted = useRef(false);
   const [hotLink, setHotLink] = useState<string | null>(null);
   const [hotNode, setHotNode] = useState<string | null>(null);
+  const [keyNode, setKeyNode] = useState<string | null>(null);
+  const [pinned, setPinned] = useState<string | null>(null);
+  // Focus: hover first, then the keyboard-focused button, then a pinned node (use-case view, where a click cannot navigate).
+  const focusId = hotNode ?? keyNode ?? pinned;
+  const focus = useMemo(() => (focusId ? focusSet(graph, focusId) : null), [graph, focusId]);
+  const dimNode = (id: string, kind: string) => (focus && kind !== 'strip' && !focus.nodes.has(id) ? FADED_ALPHA : 1);
+  const dimEdge = (id: string) => (focus && !focus.edges.has(id) ? FADED_ALPHA : 1);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setPinned(null); setHotNode(null); } };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, []);
 
   useEffect(() => {
     const el = box.current;
@@ -83,7 +96,7 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
     const all = graph.edges.length <= LABELS_ALWAYS_MAX || graph.labelsAlways || scale >= LABEL_ZOOM;
     const items = data.links.flatMap((l) => {
       const hot = isHot(l.drawn);
-      if (!(all || hot) || !l.drawn.edge.label) return [];
+      if (!(all || hot) || !l.drawn.edge.label || dimEdge(l.id) < 1) return [];
       return [{ link: l, hot, rect: labelRect(ctx, l.drawn.edge.label, l.drawn.mid, scale), priority: hot ? 2 : 1 }];
     });
     const obstacles: Rect[] = data.nodes.filter((n) => n.node.kind !== 'strip').map((n) => {
@@ -113,20 +126,21 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
   };
 
   return (
-    <Box ref={box} data-testid="canvas-graph" data-ready={ready ? 'true' : 'false'} sx={{ position: 'absolute', inset: '0 0 40px 0', bgcolor: tokens.layer0 }}>
+    <Box ref={box} data-testid="canvas-graph" data-ready={ready ? 'true' : 'false'} data-focus={focusId ?? ''} sx={{ position: 'absolute', inset: '0 0 40px 0', bgcolor: tokens.layer0 }}>
       {size.w > 0 && (
         <ForceGraph2D<N, L>
           ref={ref} graphData={data} width={size.w} height={size.h} backgroundColor={tokens.layer0}
           cooldownTicks={0} warmupTicks={0} minZoom={0.2} maxZoom={4}
-          nodeCanvasObject={(n, ctx, scale) => n.node.kind !== 'strip' && paintNode(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale, glyphFor(n.id))}
+          nodeCanvasObject={(n, ctx, scale) => n.node.kind !== 'strip' && paintNode(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale, glyphFor(n.id), dimNode(n.id, n.node.kind))}
           nodePointerAreaPaint={(n, color, ctx) => paintHitArea(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, color)}
           nodeLabel={(n) => n.node.title}
           linkCanvasObjectMode={() => 'replace'}
-          linkCanvasObject={(l, ctx, scale) => paintLink(ctx, l.drawn, isHot(l.drawn), scale)}
+          linkCanvasObject={(l, ctx, scale) => paintLink(ctx, l.drawn, isHot(l.drawn), scale, dimEdge(l.id))}
           linkPointerAreaPaint={(l, color, ctx) => paintLinkHit(ctx, l.drawn, color)}
           linkLabel={(l) => l.drawn.edge.title}
           onLinkHover={(l) => setHotLink(l ? l.id : null)} onNodeHover={(n) => setHotNode(n ? n.id : null)}
-          onNodeClick={(n) => { if (n.node.kind === 'type' && !n.node.selected) onSelect(n.id); }}
+          onBackgroundClick={() => setPinned(null)}
+          onNodeClick={(n) => { if (fixed && n.node.kind === 'type') setPinned(n.id); if (n.node.kind === 'type' && !n.node.selected) onSelect(n.id); }}
           onRenderFramePre={(ctx, scale) => data.nodes.forEach((n) => { if (n.node.kind === 'strip') paintStrip(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale); })}
           onEngineStop={fit} onRenderFramePost={publishPositions}
         />
@@ -134,7 +148,7 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
       {!fixed && <Box sx={{ position: 'absolute', top: 12, right: 12, zIndex: 5 }}>
         <Button size="small" variant="outlined" startIcon={<CenterFocusStrongOutlined />} onClick={centerOn} aria-label={`Center on ${centerLabel}`} title={`Back to ${centerLabel}`}>Center</Button>
       </Box>}
-      <AccessibleList nodes={graph.nodes} onSelect={onSelect} />
+      <AccessibleList nodes={graph.nodes} onSelect={onSelect} onFocusNode={setKeyNode} />
     </Box>
   );
 }
