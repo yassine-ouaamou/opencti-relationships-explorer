@@ -11,17 +11,17 @@ export const FAN_STEP = 16;
 const ARROW = 8;
 const HALO = '#070d18';
 
-export const shapeOf = (n: GraphNode): Shape => (n.kind === 'strip' ? { kind: 'rect', w: n.w, h: n.h } : { kind: 'circle', r: NODE_RADIUS });
+export const shapeOf = (n: GraphNode, radius = NODE_RADIUS): Shape => (n.kind === 'strip' ? { kind: 'rect', w: n.w, h: n.h } : { kind: 'circle', r: radius });
 
 /** Everything needed to draw one link: its path (or loop) and the label's anchor. */
 export interface DrawnLink { edge: GraphEdge; path: LinkPath | null; loop: ReturnType<typeof loopPath> | null; mid: Point }
 
-export function layoutLink(edge: GraphEdge, from: { x: number; y: number; node: GraphNode }, to: { x: number; y: number; node: GraphNode }, curve: number): DrawnLink {
+export function layoutLink(edge: GraphEdge, from: { x: number; y: number; node: GraphNode }, to: { x: number; y: number; node: GraphNode }, curve: number, radius = NODE_RADIUS): DrawnLink {
   if (edge.source === edge.target) {
-    const loop = loopPath(from, NODE_RADIUS, LINK_GAP);
+    const loop = loopPath(from, radius, LINK_GAP);
     return { edge, path: null, loop, mid: loop.mid };
   }
-  const path = linkPath(from, shapeOf(from.node), to, shapeOf(to.node), curve, LINK_GAP);
+  const path = linkPath(from, shapeOf(from.node, radius), to, shapeOf(to.node, radius), curve, LINK_GAP);
   return { edge, path, loop: null, mid: path.mid };
 }
 

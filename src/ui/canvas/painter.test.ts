@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GraphNode } from '../graphModel';
-import { ICON_BOX, NODE_RADIUS, paintHitArea, paintNode } from './painter';
+import { ICON_BOX, MIN_SCREEN_RADIUS, NODE_RADIUS, nodeRadius, paintHitArea, paintNode } from './painter';
 
 /** A context that records every call and property set, in order. */
 function recorder() {
@@ -90,5 +90,28 @@ describe('paintNode fade', () => {
     expect(log.some((l) => /^globalAlpha=0\.04/.test(l))).toBe(true);
     expect(log).toContain('globalAlpha=0.2');
     expect(log).not.toContain('globalAlpha=1');
+  });
+});
+
+describe('nodeRadius', () => {
+  it('is the normal radius at full size and when zoomed in', () => {
+    expect(nodeRadius(1)).toBe(NODE_RADIUS);
+    expect(nodeRadius(2.5)).toBe(NODE_RADIUS);
+  });
+  it('grows when zoomed out so the node keeps its size on screen', () => {
+    expect(nodeRadius(0.4) * 0.4).toBeCloseTo(MIN_SCREEN_RADIUS);
+    expect(nodeRadius(0.2) * 0.2).toBeCloseTo(MIN_SCREEN_RADIUS);
+  });
+  it('draws the ring and the icon bigger together', () => {
+    const { ctx, log } = recorder();
+    paintNode(ctx, { x: 0, y: 0, node: base }, 0.4, glyph);
+    const r = nodeRadius(0.4), icon = ICON_BOX * (r / NODE_RADIUS);
+    expect(log.some((l) => l.startsWith(`arc(0,0,${Math.round(r * 100) / 100},`))).toBe(true);
+    expect(log).toContain(`translate(${Math.round((-icon / 2) * 100) / 100},${Math.round((-icon / 2) * 100) / 100})`);
+  });
+  it('the hit area follows the bigger node', () => {
+    const { ctx, log } = recorder();
+    paintHitArea(ctx, { x: 0, y: 0, node: base }, '#123456', 0.4);
+    expect(log.some((l) => l.startsWith(`arc(0,0,${Math.round((nodeRadius(0.4) + 6) * 100) / 100},`))).toBe(true);
   });
 });

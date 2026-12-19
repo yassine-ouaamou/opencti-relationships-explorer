@@ -4,6 +4,11 @@ import type { GraphNode } from '../graphModel';
 
 export const NODE_RADIUS = 19.55; // 15% bigger than the first version (17)
 export const ICON_BOX = 20.7; // 15% bigger than the first version (18)
+/** On a large graph the view is zoomed out. A node never looks smaller than this radius on screen (in px). */
+export const MIN_SCREEN_RADIUS = 12;
+
+/** Radius in graph units at this zoom: the normal one, or bigger when zoomed out so the node keeps a readable size on screen. */
+export const nodeRadius = (scale: number): number => Math.max(NODE_RADIUS, MIN_SCREEN_RADIUS / Math.max(scale, 0.05));
 const LABEL_COLOR = '#d7dce2';
 const HALO = '#ffffff';
 
@@ -18,7 +23,7 @@ export function labelFont(scale: number): string {
 /** Tinted disc, ring in the group colour, icon, label under the node. Selected nodes get a white halo. */
 export function paintNode(ctx: CanvasRenderingContext2D, { x, y, node }: CanvasNode, scale: number, glyph: Path2D[], fade = 1): void {
   if (node.kind === 'strip') return paintStrip(ctx, { x, y, node }, scale);
-  const r = NODE_RADIUS;
+  const r = nodeRadius(scale), icon = ICON_BOX * (r / NODE_RADIUS);
   ctx.save();
   if (node.selected) {
     ctx.beginPath(); ctx.arc(x, y, r + 5, 0, Math.PI * 2);
@@ -30,7 +35,7 @@ export function paintNode(ctx: CanvasRenderingContext2D, { x, y, node }: CanvasN
   if (node.kind === 'any') ctx.setLineDash([4, 3]);
   ctx.stroke(); ctx.setLineDash([]);
   if (glyph.length) {
-    ctx.translate(x - ICON_BOX / 2, y - ICON_BOX / 2); ctx.scale(ICON_BOX / 24, ICON_BOX / 24);
+    ctx.translate(x - icon / 2, y - icon / 2); ctx.scale(icon / 24, icon / 24);
     ctx.fillStyle = node.color;
     glyph.forEach((p) => ctx.fill(p));
   }
@@ -57,12 +62,12 @@ export function paintStrip(ctx: CanvasRenderingContext2D, { x, y, node }: Canvas
 }
 
 /** Where a click or hover counts: the disc, a margin around it, and the label. The strip is not clickable. */
-export function paintHitArea(ctx: CanvasRenderingContext2D, { x, y, node }: CanvasNode, color: string): void {
+export function paintHitArea(ctx: CanvasRenderingContext2D, { x, y, node }: CanvasNode, color: string, scale = 1): void {
   if (node.kind === 'strip') return;
   ctx.save();
   ctx.fillStyle = color;
-  ctx.beginPath(); ctx.arc(x, y, NODE_RADIUS + 6, 0, Math.PI * 2); ctx.fill();
-  const w = Math.max(60, node.label.length * 8), top = y + NODE_RADIUS;
+  ctx.beginPath(); ctx.arc(x, y, nodeRadius(scale) + 6, 0, Math.PI * 2); ctx.fill();
+  const w = Math.max(60, node.label.length * 8), top = y + nodeRadius(scale);
   ctx.fillRect(x - w / 2, top, w, 25);
   ctx.restore();
 }

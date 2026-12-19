@@ -13,7 +13,7 @@ import { keyInfo, shortcutFor } from '../shortcuts';
 import { glyphFor } from './glyphs';
 import { FADED_ALPHA, focusSet } from './focus';
 import { FAN_STEP, labelRect, layoutLink, paintLabel, paintLink, paintLinkHit, type DrawnLink } from './linkPainter';
-import { NODE_RADIUS, paintHitArea, paintNode, paintStrip } from './painter';
+import { nodeRadius, paintHitArea, paintNode, paintStrip } from './painter';
 
 interface N extends NodeObject { id: string; node: GraphNode }
 interface L extends LinkObject<N> { id: string; edge: GraphEdge; curve: number }
@@ -170,10 +170,10 @@ function Inner({ graph, center, centerLabel, onSelect, card, highlight, frame, b
   // end-to-end tests can click the canvas. Written straight to the element, and only when the view moved.
   // Links are laid out from where the nodes are now, so they follow a node that is being dragged.
   // (After the graph has started, the library replaces `source` and `target` with the node objects.)
-  const drawnOf = (l: L): DrawnLink | null => {
+  const drawnOf = (l: L, scale: number): DrawnLink | null => {
     const a = l.source as unknown as N, b = l.target as unknown as N;
     if (typeof a !== 'object' || typeof b !== 'object') return null;
-    return layoutLink(l.edge, { x: a.x ?? 0, y: a.y ?? 0, node: a.node }, { x: b.x ?? 0, y: b.y ?? 0, node: b.node }, l.curve);
+    return layoutLink(l.edge, { x: a.x ?? 0, y: a.y ?? 0, node: a.node }, { x: b.x ?? 0, y: b.y ?? 0, node: b.node }, l.curve, nodeRadius(scale));
   };
   const isHot = (l: DrawnLink) => hotLink === l.edge.id || hotNode === l.edge.source || hotNode === l.edge.target;
 
@@ -182,7 +182,7 @@ function Inner({ graph, center, centerLabel, onSelect, card, highlight, frame, b
   const paintLabels = (ctx: CanvasRenderingContext2D, scale: number) => {
     const all = graph.edges.length <= LABELS_ALWAYS_MAX || graph.labelsAlways || scale >= LABEL_ZOOM;
     const items = data.links.flatMap((l) => {
-      const d = drawnOf(l);
+      const d = drawnOf(l, scale);
       if (!d) return [];
       const hot = isHot(d);
       if (!(all || hot) || !l.edge.label || dimEdge(l.id, l.edge.source, l.edge.target) < 1) return [];
@@ -190,7 +190,7 @@ function Inner({ graph, center, centerLabel, onSelect, card, highlight, frame, b
     });
     const obstacles: Rect[] = data.nodes.filter((n) => n.node.kind !== 'strip').map((n) => {
       const w = n.node.label.length * 7.6 / scale * Math.max(1, scale), h = 18 / scale * Math.max(1, scale);
-      return { x: n.x! - w / 2, y: n.y! + NODE_RADIUS + 3, w, h };
+      return { x: n.x! - w / 2, y: n.y! + nodeRadius(scale) + 3, w, h };
     });
     for (const it of declutter(items, obstacles)) paintLabel(ctx, it.link.edge.label, it.d.mid, scale, it.hot);
   };
@@ -222,11 +222,11 @@ function Inner({ graph, center, centerLabel, onSelect, card, highlight, frame, b
           ref={ref} graphData={data} width={size.w} height={size.h} backgroundColor={tokens.layer0}
           cooldownTicks={0} warmupTicks={0} minZoom={0.2} maxZoom={4}
           nodeCanvasObject={(n, ctx, scale) => n.node.kind !== 'strip' && paintNode(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale, glyphFor(n.id), dimNode(n.id, n.node.kind))}
-          nodePointerAreaPaint={(n, color, ctx) => paintHitArea(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, color)}
+          nodePointerAreaPaint={(n, color, ctx) => paintHitArea(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, color, ref.current?.zoom() ?? 1)}
           nodeLabel={(n) => n.node.title}
           linkCanvasObjectMode={() => 'replace'}
-          linkCanvasObject={(l, ctx, scale) => { const d = drawnOf(l); if (d) paintLink(ctx, d, isHot(d), scale, dimEdge(l.id, l.edge.source, l.edge.target)); }}
-          linkPointerAreaPaint={(l, color, ctx) => { const d = drawnOf(l); if (d) paintLinkHit(ctx, d, color); }}
+          linkCanvasObject={(l, ctx, scale) => { const d = drawnOf(l, scale); if (d) paintLink(ctx, d, isHot(d), scale, dimEdge(l.id, l.edge.source, l.edge.target)); }}
+          linkPointerAreaPaint={(l, color, ctx) => { const d = drawnOf(l, ref.current?.zoom() ?? 1); if (d) paintLinkHit(ctx, d, color); }}
           linkLabel={(l) => l.edge.title}
           onLinkHover={(l) => setHotLink(l ? l.id : null)} onNodeHover={(n) => onHoverNode(n ? n.id : null)}
           onBackgroundClick={() => setPinned(null)}

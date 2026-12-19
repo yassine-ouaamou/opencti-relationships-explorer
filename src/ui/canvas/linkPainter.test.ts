@@ -65,6 +65,15 @@ describe('paintLink', () => {
   });
 });
 
+describe('link ends follow a bigger node', () => {
+  it('start and end on the bigger ring', () => {
+    const { ctx, log } = recorder();
+    paintLink(ctx, layoutLink(edge(), A, B, 0, 30), false, 1);
+    expect(log).toContain(`moveTo(${30 + LINK_GAP},0)`);
+    expect(log).toContain(`lineTo(${200 - 30 - LINK_GAP},0)`);
+  });
+});
+
 describe('labels', () => {
   it('draws the halo before the text', () => {
     const { ctx, log } = recorder();
