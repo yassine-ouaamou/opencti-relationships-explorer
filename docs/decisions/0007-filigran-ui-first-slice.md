@@ -5,7 +5,7 @@ Status: proposed, waiting for the owner to test (issue #22). Not merged.
 ## What was done
 - Added `filigran-ui` 0.42.0 and its peer `filigran-icon`.
 - Loaded `filigran-ui/theme.css` and `filigran-ui/index.css` in `src/main.tsx`.
-- The use-case type popin (`TypePopin`) is now the FDS `Dialog` (Radix): focus trap, Escape, close button, click outside.
+- Both dialogs, the use-case type popin (`TypePopin`) and the keyboard shortcuts list, are now the FDS `Dialog` (Radix): focus trap, Escape, close button, click outside. The icon workaround is shared in `fdsDialog.ts`.
 - MUI stays for everything else.
 
 ## Findings
