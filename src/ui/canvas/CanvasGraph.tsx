@@ -29,13 +29,13 @@ const CARD_H = 170;
 /** What the hover card needs: the facts of a type and what its buttons do. No `onOpen` or `onExplain` hides that button. */
 export interface CardSupport { facts: (id: string) => CardFacts | undefined; onOpen?: (id: string) => void; onExplain?: (id: string, link: string) => void }
 
-interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void; card?: CardSupport; /** Height of the bar below the canvas, in px. */ bottom?: number; /** Use-case view: no "Center" button, nothing to select. */ fixed?: boolean }
+interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void; card?: CardSupport; /** Search results: when set, every other type fades. */ highlight?: ReadonlySet<string> | null; /** Ask the view to frame these types (a new `seq` is a new request). */ frame?: { ids: string[]; seq: number } | null; /** Height of the bar below the canvas, in px. */ bottom?: number; /** Use-case view: no "Center" button, nothing to select. */ fixed?: boolean }
 
 /**
  * The graph on a canvas (react-force-graph-2d). Layout is ours: every node is pinned where `Graph` puts it and
  * the force simulation does not run, so the picture is the same each time. Links are plain lines for now.
  */
-function Inner({ graph, center, centerLabel, onSelect, card, bottom = 40, fixed }: Props) {
+function Inner({ graph, center, centerLabel, onSelect, card, highlight, frame, bottom = 40, fixed }: Props) {
   const ref = useRef<ForceGraphMethods<N, L> | undefined>(undefined);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -69,11 +69,30 @@ function Inner({ graph, center, centerLabel, onSelect, card, bottom = 40, fixed 
     else timer.current = setTimeout(() => setOpen(null), CARD_LINGER_MS);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
+  // Frame the search results when asked (Enter in the search box).
+  useEffect(() => {
+    if (!frame || !frame.ids.length || !ref.current) return;
+    const ids = new Set(frame.ids);
+    if (ids.size === 1) { // zoomToFit would zoom in as far as it can on one node
+      const n = data.nodes.find((x) => ids.has(x.id));
+      if (n) { ref.current.centerAt(n.x, n.y, 400); ref.current.zoom(1.6, 400); }
+      return;
+    }
+    ref.current.zoomToFit(400, 120, (n) => ids.has(n.id as string));
+  }, [frame]);
   // Focus: hover first, then the keyboard-focused button, then a pinned node (use-case view, where a click cannot navigate).
   const focusId = hotNode ?? keyNode ?? pinned;
   const focus = useMemo(() => (focusId ? focusSet(graph, focusId) : null), [graph, focusId]);
-  const dimNode = (id: string, kind: string) => (focus && kind !== 'strip' && !focus.nodes.has(id) ? FADED_ALPHA : 1);
-  const dimEdge = (id: string) => (focus && !focus.edges.has(id) ? FADED_ALPHA : 1);
+  const dimNode = (id: string, kind: string) => {
+    if (kind === 'strip') return 1;
+    if (highlight && !highlight.has(id)) return FADED_ALPHA;
+    return focus && !focus.nodes.has(id) ? FADED_ALPHA : 1;
+  };
+  const dimEdge = (id: string, source?: string, target?: string) => {
+    // With a search, a link stays when both its ends are results or the centre.
+    if (highlight && source !== undefined && !((highlight.has(source) || source === center) && (highlight.has(target!) || target === center))) return FADED_ALPHA;
+    return focus && !focus.edges.has(id) ? FADED_ALPHA : 1;
+  };
   useEffect(() => {
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setPinned(null); setHotNode(null); closeCard(); } };
     window.addEventListener('keydown', esc);
@@ -138,7 +157,7 @@ function Inner({ graph, center, centerLabel, onSelect, card, bottom = 40, fixed 
       const d = drawnOf(l);
       if (!d) return [];
       const hot = isHot(d);
-      if (!(all || hot) || !l.edge.label || dimEdge(l.id) < 1) return [];
+      if (!(all || hot) || !l.edge.label || dimEdge(l.id, l.edge.source, l.edge.target) < 1) return [];
       return [{ link: l, d, hot, rect: labelRect(ctx, l.edge.label, d.mid, scale), priority: hot ? 2 : 1 }];
     });
     const obstacles: Rect[] = data.nodes.filter((n) => n.node.kind !== 'strip').map((n) => {
@@ -168,7 +187,7 @@ function Inner({ graph, center, centerLabel, onSelect, card, bottom = 40, fixed 
   };
 
   return (
-    <Box ref={box} data-testid="canvas-graph" data-ready={ready ? 'true' : 'false'} data-focus={focusId ?? ''} onMouseLeave={() => onHoverNode(null)} sx={{ position: 'absolute', inset: `0 0 ${bottom}px 0`, bgcolor: tokens.layer0 }}>
+    <Box ref={box} data-testid="canvas-graph" data-ready={ready ? 'true' : 'false'} data-focus={focusId ?? ''} data-highlight={highlight ? [...highlight].join(',') : ''} onMouseLeave={() => onHoverNode(null)} sx={{ position: 'absolute', inset: `0 0 ${bottom}px 0`, bgcolor: tokens.layer0 }}>
       {size.w > 0 && (
         <ForceGraph2D<N, L>
           ref={ref} graphData={data} width={size.w} height={size.h} backgroundColor={tokens.layer0}
@@ -177,7 +196,7 @@ function Inner({ graph, center, centerLabel, onSelect, card, bottom = 40, fixed 
           nodePointerAreaPaint={(n, color, ctx) => paintHitArea(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, color)}
           nodeLabel={(n) => n.node.title}
           linkCanvasObjectMode={() => 'replace'}
-          linkCanvasObject={(l, ctx, scale) => { const d = drawnOf(l); if (d) paintLink(ctx, d, isHot(d), scale, dimEdge(l.id)); }}
+          linkCanvasObject={(l, ctx, scale) => { const d = drawnOf(l); if (d) paintLink(ctx, d, isHot(d), scale, dimEdge(l.id, l.edge.source, l.edge.target)); }}
           linkPointerAreaPaint={(l, color, ctx) => { const d = drawnOf(l); if (d) paintLinkHit(ctx, d, color); }}
           linkLabel={(l) => l.edge.title}
           onLinkHover={(l) => setHotLink(l ? l.id : null)} onNodeHover={(n) => onHoverNode(n ? n.id : null)}

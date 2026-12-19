@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { Alert, Box, ButtonBase } from '@mui/material';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Box, ButtonBase, InputBase } from '@mui/material';
 import { labelFor } from '../data/display';
 import { CanvasGraph } from './canvas/CanvasGraph';
 import { createModel } from '../core/model';
@@ -7,6 +8,7 @@ import { schema } from '../data';
 import { cardFacts } from './canvas/cardFacts';
 import { buildGraph } from './graphModel';
 import { groupCounts, hideGroups, toggleHidden } from './groupFilter';
+import { matchNodes } from './graphSearch';
 import { tokens } from './theme';
 
 interface Props { type: string; hide: string[]; onHide: (hide: string[]) => void; onSelect: (type: string) => void; onExplain: (type: string, link: string) => void }
@@ -23,10 +25,44 @@ export function ExploreView({ type, hide, onHide, onSelect, onExplain }: Props) 
   const full = useMemo(() => buildGraph(type), [type]);
   const graph = useMemo(() => hideGroups(full, hide), [full, hide]);
   const counts = useMemo(() => groupCounts(full, hide), [full, hide]);
+
+  // Search in the graph: matches stay, the rest fades. `/` focuses the box, Enter frames the results, Escape clears.
+  const [query, setQuery] = useState('');
+  const [frame, setFrame] = useState<{ ids: string[]; seq: number } | null>(null);
+  const box = useRef<HTMLInputElement>(null);
+  const matches = useMemo(() => matchNodes(graph, query), [graph, query]);
+  const highlight = useMemo(() => (matches.length ? new Set(matches) : null), [matches]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable))) return;
+      e.preventDefault();
+      box.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  useEffect(() => { setQuery(''); setFrame(null); }, [type]);
   const card = useMemo(() => ({ facts: (id: string) => cardFacts(model, id), onOpen: onSelect, onExplain }), [onSelect, onExplain]);
   return (
     <Box sx={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 0 }}>
-      <CanvasGraph graph={graph} center={type} centerLabel={labelFor(type)} onSelect={onSelect} card={card} bottom={LEGEND_H} />
+      <CanvasGraph graph={graph} center={type} centerLabel={labelFor(type)} onSelect={onSelect} card={card} bottom={LEGEND_H} highlight={highlight} frame={frame} />
+      <Box sx={{ position: 'absolute', top: 12, left: 12, zIndex: 5, display: 'flex', alignItems: 'center', gap: 1 }}>
+        <InputBase
+          inputRef={box} value={query} placeholder="Search in graph  ( / )" onChange={(e) => setQuery(e.target.value)}
+          inputProps={{ 'aria-label': 'Search in graph' }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && matches.length) setFrame({ ids: matches, seq: (frame?.seq ?? 0) + 1 });
+            if (e.key === 'Escape') { setQuery(''); setFrame(null); (e.target as HTMLElement).blur(); e.stopPropagation(); }
+          }}
+          sx={{ width: 220, px: 1.5, py: 0.25, fontSize: 13, borderRadius: 2, bgcolor: tokens.layer1, border: `1px solid ${tokens.layer3}`, '&.Mui-focused': { borderColor: tokens.accent } }}
+        />
+        {query.trim() !== '' && (
+          <Box role="status" sx={{ fontSize: 12, color: 'text.secondary', px: 1, py: 0.25, borderRadius: 2, bgcolor: tokens.layer1 }}>
+            {matches.length ? `${matches.length} found` : `No type matches "${query.trim()}"`}
+          </Box>
+        )}
+      </Box>
       {graph.empty && (
         <Alert severity="warning" sx={{ position: 'absolute', zIndex: 5, left: '50%', bottom: 64, transform: 'translateX(-50%)', width: 'min(560px, 90%)' }}>
           {labelFor(type)} has no relationship of its own in OpenCTI.

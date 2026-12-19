@@ -260,3 +260,41 @@ test.describe('Legend groups', () => {
     expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
   });
 });
+
+test.describe('Search in graph', () => {
+  test('/ focuses the box, matches stay, Enter frames them, Escape clears', async ({ page }) => {
+    await open(page, '?type=Malware');
+    const graph = page.getByTestId('canvas-graph');
+    await page.keyboard.press('/');
+    const box = page.getByRole('textbox', { name: 'Search in graph' });
+    await expect(box).toBeFocused();
+    await box.fill('threat actor');
+    await expect(page.getByRole('status').filter({ hasText: 'found' })).toHaveText('2 found');
+    await expect(graph).toHaveAttribute('data-highlight', /Threat-Actor-Group/);
+    const before = await graph.getAttribute('data-positions');
+    await box.press('Enter');
+    await expect.poll(async () => graph.getAttribute('data-positions')).not.toBe(before);
+    await box.press('Escape');
+    await expect(box).toHaveValue('');
+    await expect(graph).toHaveAttribute('data-highlight', '');
+  });
+
+  test('dashes and spaces are the same, and no match says so without changing the graph', async ({ page }) => {
+    await open(page, '?type=Malware');
+    const graph = page.getByTestId('canvas-graph');
+    const box = page.getByRole('textbox', { name: 'Search in graph' });
+    await box.fill('intrusion-set');
+    await expect(graph).toHaveAttribute('data-highlight', 'Intrusion-Set');
+    await box.fill('zzzz');
+    await expect(page.getByRole('status')).toHaveText('No type matches "zzzz"');
+    await expect(graph).toHaveAttribute('data-highlight', '');
+    await expect(page.getByRole('list', { name: 'Graph types' }).getByRole('button')).not.toHaveCount(0);
+  });
+
+  test('the search box has no serious accessibility problem', async ({ page }) => {
+    await open(page, '?type=Malware');
+    await page.getByRole('textbox', { name: 'Search in graph' }).fill('tool');
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  });
+});
