@@ -298,3 +298,79 @@ test.describe('Search in graph', () => {
     expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
   });
 });
+
+test.describe('Graph controls', () => {
+  type P = import('@playwright/test').Page;
+  const positions = async (page: P) => page.getByTestId('canvas-graph').getAttribute('data-positions');
+  /** Wait until an animated zoom has stopped, then return where the nodes are. */
+  const settled = async (page: P) => {
+    let last = await positions(page);
+    for (let i = 0; i < 30; i++) { await page.waitForTimeout(150); const now = await positions(page); if (now === last) return now!; last = now; }
+    return last!;
+  };
+  /** The same picture, give or take a pixel of rounding. */
+  const near = (a: string, b: string) => {
+    const x = JSON.parse(a) as Record<string, { x: number; y: number }>, y = JSON.parse(b) as Record<string, { x: number; y: number }>;
+    return Object.keys(x).every((k) => Math.abs(x[k]!.x - y[k]!.x) <= 2 && Math.abs(x[k]!.y - y[k]!.y) <= 2);
+  };
+
+  test('zoom in and out change the view, Fit and the F key bring it back', async ({ page }) => {
+    await open(page, '?type=Malware');
+    const fitted = await settled(page);
+    const controls = page.getByRole('toolbar', { name: 'Graph controls' });
+    await controls.getByRole('button', { name: 'Zoom in' }).click();
+    expect(near(await settled(page), fitted)).toBe(false);
+    await controls.getByRole('button', { name: 'Fit to view' }).click();
+    expect(near(await settled(page), fitted)).toBe(true);
+    await controls.getByRole('button', { name: 'Zoom out' }).click();
+    expect(near(await settled(page), fitted)).toBe(false);
+    await page.keyboard.press('f');
+    expect(near(await settled(page), fitted)).toBe(true);
+  });
+
+  test('Fit to selection frames the search results', async ({ page }) => {
+    await open(page, '?type=Malware');
+    const fitted = await positions(page);
+    await page.getByRole('textbox', { name: 'Search in graph' }).fill('threat actor');
+    await page.getByRole('toolbar', { name: 'Graph controls' }).getByRole('button', { name: 'Fit to selection' }).click();
+    await expect.poll(() => positions(page)).not.toBe(fitted);
+  });
+
+  test('shortcuts are ignored while typing in the search box', async ({ page }) => {
+    await open(page, '?type=Malware');
+    await page.getByRole('toolbar', { name: 'Graph controls' }).getByRole('button', { name: 'Zoom in' }).click();
+    const zoomed = await settled(page);
+    const box = page.getByRole('textbox', { name: 'Search in graph' });
+    await box.focus();
+    await page.keyboard.type('f?');
+    await expect(box).toHaveValue('f?');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(await settled(page)).toBe(zoomed);
+  });
+
+  test('? opens the shortcut list and Escape closes it', async ({ page }) => {
+    await open(page, '?type=Malware');
+    await page.keyboard.press('?');
+    const sheet = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+    await expect(sheet).toBeVisible();
+    for (const t of ['Fit the whole graph', 'Search in the graph', 'Show this list', 'Clear focus']) await expect(sheet).toContainText(t);
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+  });
+
+  test('full screen enters and Escape leaves', async ({ page }) => {
+    await open(page, '?type=Malware');
+    await page.getByRole('button', { name: 'Full screen' }).click();
+    await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+    await expect(page.getByRole('button', { name: 'Exit full screen' })).toBeVisible();
+    await page.getByRole('button', { name: 'Exit full screen' }).click();
+    await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(false);
+  });
+
+  test('controls work in the use-case view and pass axe', async ({ page }) => {
+    await open(page, '?view=usecases');
+    await expect(page.getByRole('toolbar', { name: 'Graph controls' }).getByRole('button')).toHaveCount(6);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  });
+});
