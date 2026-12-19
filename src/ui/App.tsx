@@ -27,7 +27,7 @@ export function App() {
         </Box>
         <Box sx={{ flex: 1, minHeight: 0, display: 'flex' }}>
           {state.view === 'usecases' ? (
-            <UseCaseView uc={state.uc} onUc={(uc) => update({ uc })} renderer={state.renderer} />
+            <UseCaseView uc={state.uc} onUc={(uc) => update({ uc })} />
           ) : (
             <>
           <Sidebar
@@ -40,7 +40,7 @@ export function App() {
             onFilter={(filter) => update({ filter })}
           />
           <Box component="main" aria-label="Explorer" sx={{ flex: 1, minWidth: 0, display: 'flex' }}>
-            <ExploreView type={state.type} renderer={state.renderer} onSelect={(type) => update({ type })} />
+            <ExploreView type={state.type} onSelect={(type) => update({ type })} />
           </Box>
           <DetailsPanel model={model} type={state.type} link={state.link} onLink={(link) => update({ link: link === state.link ? '' : link })} onSelect={(type) => update({ type })} />
             </>

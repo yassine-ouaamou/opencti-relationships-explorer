@@ -52,7 +52,7 @@ describe('App use cases', () => {
   });
 });
 
-describe('App renderers', () => {
+describe('App canvas', () => {
   it('draws the canvas graph by default and lets the list select a type', async () => {
     window.history.replaceState(null, '', '/');
     render(<App />);
@@ -61,10 +61,5 @@ describe('App renderers', () => {
     expect(main.getByRole('button', { name: 'Malware' })).toHaveAttribute('aria-current', 'true');
     await userEvent.click(main.getByRole('button', { name: 'Tool' }));
     expect(window.location.search).toBe('?type=Tool');
-  });
-  it('uses reactflow only when asked with renderer=flow', () => {
-    window.history.replaceState(null, '', '/?renderer=flow');
-    render(<App />);
-    expect(screen.queryByTestId('canvas-graph')).toBeNull();
   });
 });
