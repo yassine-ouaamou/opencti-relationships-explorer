@@ -9,7 +9,7 @@ describe('urlState', () => {
   });
 
   it('reads every field', () => {
-    expect(parseState('?type=City&q=ci&filter=entities&link=uses&view=usecases&uc=fimi', known)).toEqual({ type: 'City', q: 'ci', filter: 'entities', link: 'uses', view: 'usecases', uc: 'fimi' });
+    expect(parseState('?type=City&q=ci&filter=entities&link=uses&view=usecases&uc=fimi', known)).toEqual({ type: 'City', q: 'ci', filter: 'entities', link: 'uses', view: 'usecases', uc: 'fimi', hide: [] });
   });
 
   it('ignores the old generic parameter', () => {
@@ -37,7 +37,13 @@ describe('urlState', () => {
   });
 
   it('round-trips any state', () => {
-    const s = { type: 'City', q: 'a b&c', filter: 'observables' as const, link: 'obs_resolves-to', view: 'usecases' as const, uc: 'ransomware' };
+    const s = { type: 'City', q: 'a b&c', filter: 'observables' as const, link: 'obs_resolves-to', view: 'usecases' as const, uc: 'ransomware', hide: ['threats', 'other'] };
     expect(parseState(toSearch(s), known)).toEqual(s);
+  });
+
+  it('reads and writes the hidden groups, ignoring unknown ones', () => {
+    expect(parseState('?hide=other,nope,threats', known).hide).toEqual(['threats', 'other']);
+    expect(toSearch({ ...defaultState(), hide: ['arsenal', 'threats'] })).toBe('?hide=threats,arsenal');
+    expect(toSearch(defaultState())).toBe('');
   });
 });

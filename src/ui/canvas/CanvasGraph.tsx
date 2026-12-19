@@ -29,13 +29,13 @@ const CARD_H = 170;
 /** What the hover card needs: the facts of a type and what its buttons do. No `onOpen` or `onExplain` hides that button. */
 export interface CardSupport { facts: (id: string) => CardFacts | undefined; onOpen?: (id: string) => void; onExplain?: (id: string, link: string) => void }
 
-interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void; card?: CardSupport; /** Use-case view: no "Center" button, nothing to select. */ fixed?: boolean }
+interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void; card?: CardSupport; /** Height of the bar below the canvas, in px. */ bottom?: number; /** Use-case view: no "Center" button, nothing to select. */ fixed?: boolean }
 
 /**
  * The graph on a canvas (react-force-graph-2d). Layout is ours: every node is pinned where `Graph` puts it and
  * the force simulation does not run, so the picture is the same each time. Links are plain lines for now.
  */
-function Inner({ graph, center, centerLabel, onSelect, card, fixed }: Props) {
+function Inner({ graph, center, centerLabel, onSelect, card, bottom = 40, fixed }: Props) {
   const ref = useRef<ForceGraphMethods<N, L> | undefined>(undefined);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -168,7 +168,7 @@ function Inner({ graph, center, centerLabel, onSelect, card, fixed }: Props) {
   };
 
   return (
-    <Box ref={box} data-testid="canvas-graph" data-ready={ready ? 'true' : 'false'} data-focus={focusId ?? ''} sx={{ position: 'absolute', inset: '0 0 40px 0', bgcolor: tokens.layer0 }}>
+    <Box ref={box} data-testid="canvas-graph" data-ready={ready ? 'true' : 'false'} data-focus={focusId ?? ''} onMouseLeave={() => onHoverNode(null)} sx={{ position: 'absolute', inset: `0 0 ${bottom}px 0`, bgcolor: tokens.layer0 }}>
       {size.w > 0 && (
         <ForceGraph2D<N, L>
           ref={ref} graphData={data} width={size.w} height={size.h} backgroundColor={tokens.layer0}
