@@ -9,17 +9,18 @@ describe('urlState', () => {
   });
 
   it('reads every field', () => {
-    expect(parseState('?type=City&q=ci&filter=entities&link=uses&view=usecases&uc=fimi&renderer=canvas', known)).toEqual({ type: 'City', q: 'ci', filter: 'entities', link: 'uses', view: 'usecases', uc: 'fimi', renderer: 'canvas' });
+    expect(parseState('?type=City&q=ci&filter=entities&link=uses&view=usecases&uc=fimi&renderer=flow', known)).toEqual({ type: 'City', q: 'ci', filter: 'entities', link: 'uses', view: 'usecases', uc: 'fimi', renderer: 'flow' });
   });
 
   it('ignores the old generic parameter', () => {
     expect(parseState('?generic=1', known)).toEqual(parseState('', known));
   });
 
-  it('defaults to reactflow and only accepts canvas as the other renderer', () => {
-    expect(parseState('', known).renderer).toBe('flow');
-    expect(parseState('?renderer=other', known).renderer).toBe('flow');
-    expect(toSearch({ ...defaultState(), renderer: 'canvas' })).toBe('?renderer=canvas');
+  it('defaults to the canvas and only accepts flow as the other renderer', () => {
+    expect(parseState('', known).renderer).toBe('canvas');
+    expect(parseState('?renderer=other', known).renderer).toBe('canvas');
+    expect(toSearch({ ...defaultState(), renderer: 'flow' })).toBe('?renderer=flow');
+    expect(toSearch(defaultState())).toBe('');
   });
 
   it('ignores an unknown type and an invalid filter', () => {
@@ -38,7 +39,7 @@ describe('urlState', () => {
   });
 
   it('round-trips any state', () => {
-    const s = { type: 'City', q: 'a b&c', filter: 'observables' as const, link: 'obs_resolves-to', view: 'usecases' as const, uc: 'ransomware', renderer: 'canvas' as const };
+    const s = { type: 'City', q: 'a b&c', filter: 'observables' as const, link: 'obs_resolves-to', view: 'usecases' as const, uc: 'ransomware', renderer: 'flow' as const };
     expect(parseState(toSearch(s), known)).toEqual(s);
   });
 });

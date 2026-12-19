@@ -13,13 +13,13 @@ export interface ExplorerState {
   view: 'explore' | 'usecases';
   /** Use case shown in the use-case view. */
   uc: string;
-  /** Which graph renderer: reactflow (default) or the canvas one under test (issue #26). */
+  /** Which graph renderer: the canvas one (default) or the old reactflow one, kept for one release as `?renderer=flow` (issue #37). */
   renderer: 'flow' | 'canvas';
 }
 
 export const DEFAULT_TYPE = 'Malware';
 
-export const defaultState = (): ExplorerState => ({ type: DEFAULT_TYPE, q: '', filter: 'all', link: '', view: 'explore', uc: 'fimi', renderer: 'flow' });
+export const defaultState = (): ExplorerState => ({ type: DEFAULT_TYPE, q: '', filter: 'all', link: '', view: 'explore', uc: 'fimi', renderer: 'canvas' });
 
 /** Reads a query string. Unknown or invalid values fall back to defaults. */
 export function parseState(search: string, knownTypes: string[]): ExplorerState {
@@ -34,7 +34,7 @@ export function parseState(search: string, knownTypes: string[]): ExplorerState 
     link: p.get('link') ?? '',
     view: p.get('view') === 'usecases' ? 'usecases' : 'explore',
     uc: p.get('uc') || base.uc,
-    renderer: p.get('renderer') === 'canvas' ? 'canvas' : 'flow',
+    renderer: p.get('renderer') === 'flow' ? 'flow' : 'canvas',
   };
 }
 
@@ -48,7 +48,7 @@ export function toSearch(state: ExplorerState): string {
   if (state.link) p.set('link', state.link);
   if (state.view !== 'explore') p.set('view', state.view);
   if (state.uc !== base.uc) p.set('uc', state.uc);
-  if (state.renderer !== 'flow') p.set('renderer', state.renderer);
+  if (state.renderer !== 'canvas') p.set('renderer', state.renderer);
   const s = p.toString();
   return s ? `?${s}` : '';
 }

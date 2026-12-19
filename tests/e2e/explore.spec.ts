@@ -17,7 +17,6 @@ for (const renderer of RENDERERS) {
       await expect(page.getByRole('complementary', { name: 'Types' }).getByRole('button', { name: 'Narrative', exact: true })).toHaveAttribute('aria-current', 'true');
       await page.getByRole('complementary', { name: 'Types' }).getByRole('button', { name: 'Tool', exact: true }).click();
       await expect(page).toHaveURL(/type=Tool/);
-      if (renderer === 'canvas') await expect(page).toHaveURL(/renderer=canvas/);
     });
 
     test('selecting a neighbor in the graph opens it', async ({ page }) => {

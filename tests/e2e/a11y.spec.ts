@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 // Serious and critical problems fail the test. Minor ones are not blocked yet.
-for (const [name, url] of [['explore', './'], ['use cases', './?view=usecases'], ['use cases on canvas', './?view=usecases&renderer=canvas'], ['explore on canvas', './?renderer=canvas'], ['explore on canvas, a container', './?type=Report&renderer=canvas']] as const) {
+for (const [name, url] of [['explore', './'], ['use cases', './?view=usecases'], ['explore, a container', './?type=Report'], ['explore on reactflow', './?renderer=flow'], ['use cases on reactflow', './?view=usecases&renderer=flow']] as const) {
   test(`${name} has no serious accessibility problem`, async ({ page }) => {
     await page.goto(url);
     await page.getByRole('main', { name: 'Explorer' }).waitFor();
