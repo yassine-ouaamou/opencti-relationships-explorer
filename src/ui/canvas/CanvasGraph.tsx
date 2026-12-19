@@ -6,6 +6,8 @@ import { declutter, fanCurves, type Rect } from '../../core/geometry';
 import type { Graph, GraphEdge, GraphNode } from '../graphModel';
 import { tokens } from '../theme';
 import { AccessibleList } from './AccessibleList';
+import type { CardFacts } from './cardFacts';
+import { CARD_W, HoverCard } from './HoverCard';
 import { glyphFor } from './glyphs';
 import { FADED_ALPHA, focusSet } from './focus';
 import { FAN_STEP, labelRect, layoutLink, paintLabel, paintLink, paintLinkHit, type DrawnLink } from './linkPainter';
@@ -19,14 +21,21 @@ const LABEL_ZOOM = 1.1;
 const LABELS_ALWAYS_MAX = 14;
 /** A click this soon after a drag ended is part of the drag. */
 const DRAG_CLICK_MS = 400;
+/** The card appears after the pointer rests on a node, and stays a moment so the pointer can reach it. */
+const CARD_DELAY_MS = 350;
+const CARD_LINGER_MS = 250;
+const CARD_H = 170;
 
-interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void; /** Use-case view: no "Center" button, nothing to select. */ fixed?: boolean }
+/** What the hover card needs: the facts of a type and what its buttons do. No `onOpen` or `onExplain` hides that button. */
+export interface CardSupport { facts: (id: string) => CardFacts | undefined; onOpen?: (id: string) => void; onExplain?: (id: string, link: string) => void }
+
+interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void; card?: CardSupport; /** Use-case view: no "Center" button, nothing to select. */ fixed?: boolean }
 
 /**
  * The graph on a canvas (react-force-graph-2d). Layout is ours: every node is pinned where `Graph` puts it and
  * the force simulation does not run, so the picture is the same each time. Links are plain lines for now.
  */
-function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
+function Inner({ graph, center, centerLabel, onSelect, card, fixed }: Props) {
   const ref = useRef<ForceGraphMethods<N, L> | undefined>(undefined);
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -38,14 +47,35 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
   const [hotLink, setHotLink] = useState<string | null>(null);
   const [hotNode, setHotNode] = useState<string | null>(null);
   const [keyNode, setKeyNode] = useState<string | null>(null);
+  const [open, setOpen] = useState<{ id: string; x: number; y: number } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [pinned, setPinned] = useState<string | null>(null);
+  const stopTimer = () => { clearTimeout(timer.current); timer.current = undefined; };
+  const closeCard = () => { stopTimer(); setOpen(null); };
+  // Where the node is inside the canvas box for the current pan and zoom, then the card beside it, kept inside the box.
+  const showCard = (id: string) => {
+    const g = ref.current, n = data.nodes.find((x) => x.id === id);
+    if (!card || !g || !n || n.node.kind !== 'type') return;
+    const k = g.zoom(), c = g.centerAt();
+    const sx = ((n.x ?? 0) - c.x) * k + size.w / 2, sy = ((n.y ?? 0) - c.y) * k + size.h / 2;
+    const gap = 80; // room for the node's own label
+    const left = sx + gap + CARD_W > size.w ? sx - gap - CARD_W : sx + gap;
+    setOpen({ id, x: Math.max(8, left), y: Math.min(Math.max(8, sy - 24), Math.max(8, size.h - CARD_H - 8)) });
+  };
+  const onHoverNode = (id: string | null) => {
+    setHotNode(id);
+    stopTimer();
+    if (id) timer.current = setTimeout(() => showCard(id), CARD_DELAY_MS);
+    else timer.current = setTimeout(() => setOpen(null), CARD_LINGER_MS);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
   // Focus: hover first, then the keyboard-focused button, then a pinned node (use-case view, where a click cannot navigate).
   const focusId = hotNode ?? keyNode ?? pinned;
   const focus = useMemo(() => (focusId ? focusSet(graph, focusId) : null), [graph, focusId]);
   const dimNode = (id: string, kind: string) => (focus && kind !== 'strip' && !focus.nodes.has(id) ? FADED_ALPHA : 1);
   const dimEdge = (id: string) => (focus && !focus.edges.has(id) ? FADED_ALPHA : 1);
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setPinned(null); setHotNode(null); } };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setPinned(null); setHotNode(null); closeCard(); } };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, []);
@@ -150,8 +180,9 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
           linkCanvasObject={(l, ctx, scale) => { const d = drawnOf(l); if (d) paintLink(ctx, d, isHot(d), scale, dimEdge(l.id)); }}
           linkPointerAreaPaint={(l, color, ctx) => { const d = drawnOf(l); if (d) paintLinkHit(ctx, d, color); }}
           linkLabel={(l) => l.edge.title}
-          onLinkHover={(l) => setHotLink(l ? l.id : null)} onNodeHover={(n) => setHotNode(n ? n.id : null)}
+          onLinkHover={(l) => setHotLink(l ? l.id : null)} onNodeHover={(n) => onHoverNode(n ? n.id : null)}
           onBackgroundClick={() => setPinned(null)}
+          onNodeDrag={closeCard}
           onNodeDragEnd={(_n, d) => { if (Math.hypot(d.x, d.y) > 0) dragEnd.current = performance.now(); }}
           onNodeClick={(n) => { if (performance.now() - dragEnd.current < DRAG_CLICK_MS) return; if (fixed && n.node.kind === 'type') setPinned(n.id); if (n.node.kind === 'type' && !n.node.selected) onSelect(n.id); }}
           onRenderFramePre={(ctx, scale) => data.nodes.forEach((n) => { if (n.node.kind === 'strip') paintStrip(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale); })}
@@ -161,7 +192,14 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
       {!fixed && <Box sx={{ position: 'absolute', top: 12, right: 12, zIndex: 5 }}>
         <Button size="small" variant="outlined" startIcon={<CenterFocusStrongOutlined />} onClick={centerOn} aria-label={`Center on ${centerLabel}`} title={`Back to ${centerLabel}`}>Center</Button>
       </Box>}
-      <AccessibleList nodes={graph.nodes} onSelect={onSelect} onFocusNode={setKeyNode} />
+      <AccessibleList nodes={graph.nodes} onSelect={onSelect} onFocusNode={(id) => { setKeyNode(id); if (id) showCard(id); else setOpen(null); }} />
+      {open && card && (() => {
+        const facts = card.facts(open.id);
+        if (!facts) return null;
+        const linkFor = (id: string) => { const u = new URL(window.location.href); if (!fixed) u.searchParams.set('type', id); return u.toString(); };
+        return <HoverCard facts={facts} x={open.x} y={open.y} linkFor={linkFor} onClose={closeCard} onEnter={stopTimer} onLeave={() => { timer.current = setTimeout(() => setOpen(null), CARD_LINGER_MS); }}
+          onOpen={card.onOpen && ((id) => { closeCard(); card.onOpen!(id); })} onExplain={card.onExplain && ((id, link) => { closeCard(); card.onExplain!(id, link); })} />;
+      })()}
     </Box>
   );
 }
