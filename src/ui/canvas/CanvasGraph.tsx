@@ -201,7 +201,7 @@ function Inner({ graph, center, centerLabel, onSelect, card, highlight, frame, b
     if (!g || !el || size.w === 0) return;
     if (fitted.current) setReady(true);
     const k = g.zoom(), c = g.centerAt();
-    const key = `${k}|${c.x}|${c.y}|${size.w}|${size.h}`;
+    const key = `${k}|${c.x}|${c.y}|${size.w}|${size.h}|${data.nodes.map((n) => `${n.x},${n.y}`).join(';')}`; // a dragged node changes the key too
     if (key === lastView.current) return;
     lastView.current = key;
     el.dataset.positions = JSON.stringify(Object.fromEntries(data.nodes.map((n) => [n.id, { x: Math.round(((n.x ?? 0) - c.x) * k + size.w / 2), y: Math.round(((n.y ?? 0) - c.y) * k + size.h / 2) }])));
@@ -228,13 +228,13 @@ function Inner({ graph, center, centerLabel, onSelect, card, highlight, frame, b
           linkCanvasObject={(l, ctx, scale) => { const d = drawnOf(l, scale); if (d) paintLink(ctx, d, isHot(d), scale, dimEdge(l.id, l.edge.source, l.edge.target)); }}
           linkPointerAreaPaint={(l, color, ctx) => { const d = drawnOf(l, ref.current?.zoom() ?? 1); if (d) paintLinkHit(ctx, d, color); }}
           linkLabel={(l) => l.edge.title}
-          onLinkHover={(l) => setHotLink(l ? l.id : null)} onNodeHover={(n) => onHoverNode(n ? n.id : null)}
+          onLinkHover={(l) => setHotLink(l ? l.id : null)} onNodeHover={(n) => { onHoverNode(n ? n.id : null); }}
           onBackgroundClick={() => setPinned(null)}
           onNodeDrag={closeCard}
           onNodeDragEnd={(_n, d) => { if (Math.hypot(d.x, d.y) > 0) dragEnd.current = performance.now(); }}
           onNodeClick={(n, ev) => { if (performance.now() - dragEnd.current < DRAG_CLICK_MS) return; if (ev.shiftKey && card?.onPath && n.node.kind === 'type' && n.id !== center) { card.onPath(n.id); return; } if (fixed && n.node.kind === 'type') setPinned(n.id); if (n.node.kind === 'type' && !n.node.selected) onSelect(n.id); }}
           onRenderFramePre={(ctx, scale) => data.nodes.forEach((n) => { if (n.node.kind === 'strip') paintStrip(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale); })}
-          onEngineStop={fit} onRenderFramePost={publishPositions}
+          onEngineStop={() => { if (!fitted.current) fit(); }} /* a drag restarts the engine: refitting then moved the view whenever the dragged node was an outermost one */ onRenderFramePost={publishPositions}
         />
       )}
       {!fixed && <Box sx={{ position: 'absolute', top: 12, right: 12, zIndex: 5 }}>

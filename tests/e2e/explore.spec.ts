@@ -138,6 +138,32 @@ test.describe('Focus mode (canvas)', () => {
 });
 
 test.describe('Dragging (canvas)', () => {
+  test('dragging an outermost type moves that type only, never the view', async ({ page }) => {
+    await open(page, '?type=Malware');
+    const graph = page.getByTestId('canvas-graph');
+    const read = async () => JSON.parse((await graph.getAttribute('data-positions'))!) as Record<string, { x: number; y: number }>;
+    const box = (await graph.boundingBox())!;
+    const before = await read();
+    let first = true;
+    // The outermost types: right-most, left-most and bottom-most of the star (the last is in the Containers strip).
+    const ids = Object.keys(before).filter((i) => i !== '__containers__');
+    const by = (f: (p: { x: number; y: number }) => number) => ids.reduce((a, b) => (f(before[b]!) > f(before[a]!) ? b : a));
+    for (const [id, dx, dy] of [[by((p) => p.x), -40, 30], [by((p) => -p.x), 40, 0], [by((p) => p.y), 40, 30]] as [string, number, number][]) {
+      if (!first) await open(page, '?type=Malware'); // a fresh graph for each drag
+      first = false;
+      const s = (await read())[id]!;
+      await page.mouse.move(box.x + s.x, box.y + s.y);
+      await expect(graph).toHaveAttribute('data-focus', id);
+      await page.mouse.down(); await page.mouse.move(box.x + s.x + dx, box.y + s.y + dy, { steps: 6 }); await page.mouse.up();
+      await page.waitForTimeout(450); // the engine stops after a drag; it used to refit the view then
+      const after = await read();
+      expect(Math.abs(after[id]!.x - s.x - dx) + Math.abs(after[id]!.y - s.y - dy), id).toBeLessThan(4);
+      expect(after['Malware']!.x, id).toBe(before['Malware']!.x);
+      expect(after['Malware']!.y, id).toBe(before['Malware']!.y);
+    }
+  });
+
+
   test('a link follows a node that is dragged', async ({ page }) => {
     await open(page, '?type=Malware');
     const graph = page.getByTestId('canvas-graph');
