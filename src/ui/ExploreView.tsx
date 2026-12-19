@@ -32,7 +32,7 @@ export function ExploreView({ type, hide, onHide, onSelect, onExplain }: Props) 
           {labelFor(type)} has no relationship of its own in OpenCTI.
         </Alert>
       )}
-      <Box sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 5, display: 'flex', flexWrap: 'wrap', gap: 2.5, justifyContent: 'center', px: 2, height: LEGEND_H, alignItems: 'center', overflow: 'hidden', fontSize: 12, color: 'text.secondary', bgcolor: '#0a1222', borderTop: `1px solid ${tokens.layer3}` }}>
+      <Box sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 5, display: 'flex', flexWrap: 'wrap', gap: 2.5, justifyContent: 'center', px: 2, height: LEGEND_H, alignItems: 'center', alignContent: 'center', overflow: 'hidden', fontSize: 12, color: 'text.secondary', bgcolor: '#0a1222', borderTop: `1px solid ${tokens.layer3}` }}>
         {counts.length > 0 && (
           <Box component="ul" aria-label="Groups" sx={{ display: 'flex', gap: 0.75, m: 0, p: 0, listStyle: 'none' }}>
             {counts.map((g) => (
