@@ -3,7 +3,7 @@ import ForceGraph2D, { type ForceGraphMethods, type LinkObject, type NodeObject 
 import { Box, Button } from '@mui/material';
 import { CenterFocusStrongOutlined } from '@mui/icons-material';
 import { declutter, fanCurves, type Rect } from '../../core/geometry';
-import type { Graph, GraphNode } from '../graphModel';
+import type { Graph, GraphEdge, GraphNode } from '../graphModel';
 import { tokens } from '../theme';
 import { AccessibleList } from './AccessibleList';
 import { glyphFor } from './glyphs';
@@ -12,7 +12,7 @@ import { FAN_STEP, labelRect, layoutLink, paintLabel, paintLink, paintLinkHit, t
 import { NODE_RADIUS, paintHitArea, paintNode, paintStrip } from './painter';
 
 interface N extends NodeObject { id: string; node: GraphNode }
-interface L extends LinkObject<N> { id: string; drawn: DrawnLink }
+interface L extends LinkObject<N> { id: string; edge: GraphEdge; curve: number }
 
 /** Zoom at which every link label is shown, when the graph has many links. */
 const LABEL_ZOOM = 1.1;
@@ -66,8 +66,7 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
     const links: L[] = graph.edges.flatMap((e) => {
       const a = byId.get(e.source), b = byId.get(e.target);
       if (!a || !b) return [];
-      const drawn = layoutLink(e, { x: a.x!, y: a.y!, node: a.node }, { x: b.x!, y: b.y!, node: b.node }, curves.get(e.id) ?? 0);
-      return [{ id: e.id, source: e.source, target: e.target, drawn }];
+      return [{ id: e.id, source: e.source, target: e.target, edge: e, curve: curves.get(e.id) ?? 0 }];
     });
     return { nodes, links };
   }, [graph]);
@@ -88,6 +87,13 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
 
   // Test support: where each node sits on screen for the current pan and zoom (`data-positions`), so
   // end-to-end tests can click the canvas. Written straight to the element, and only when the view moved.
+  // Links are laid out from where the nodes are now, so they follow a node that is being dragged.
+  // (After the graph has started, the library replaces `source` and `target` with the node objects.)
+  const drawnOf = (l: L): DrawnLink | null => {
+    const a = l.source as unknown as N, b = l.target as unknown as N;
+    if (typeof a !== 'object' || typeof b !== 'object') return null;
+    return layoutLink(l.edge, { x: a.x ?? 0, y: a.y ?? 0, node: a.node }, { x: b.x ?? 0, y: b.y ?? 0, node: b.node }, l.curve);
+  };
   const isHot = (l: DrawnLink) => hotLink === l.edge.id || hotNode === l.edge.source || hotNode === l.edge.target;
 
   // Labels are drawn after the nodes and links, so they sit on top. They are decluttered in graph units:
@@ -95,15 +101,17 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
   const paintLabels = (ctx: CanvasRenderingContext2D, scale: number) => {
     const all = graph.edges.length <= LABELS_ALWAYS_MAX || graph.labelsAlways || scale >= LABEL_ZOOM;
     const items = data.links.flatMap((l) => {
-      const hot = isHot(l.drawn);
-      if (!(all || hot) || !l.drawn.edge.label || dimEdge(l.id) < 1) return [];
-      return [{ link: l, hot, rect: labelRect(ctx, l.drawn.edge.label, l.drawn.mid, scale), priority: hot ? 2 : 1 }];
+      const d = drawnOf(l);
+      if (!d) return [];
+      const hot = isHot(d);
+      if (!(all || hot) || !l.edge.label || dimEdge(l.id) < 1) return [];
+      return [{ link: l, d, hot, rect: labelRect(ctx, l.edge.label, d.mid, scale), priority: hot ? 2 : 1 }];
     });
     const obstacles: Rect[] = data.nodes.filter((n) => n.node.kind !== 'strip').map((n) => {
-      const w = n.node.label.length * 6.6 / scale * Math.max(1, scale), h = 16 / scale * Math.max(1, scale);
-      return { x: n.x! - w / 2, y: n.y! + NODE_RADIUS + 2, w, h };
+      const w = n.node.label.length * 7.6 / scale * Math.max(1, scale), h = 18 / scale * Math.max(1, scale);
+      return { x: n.x! - w / 2, y: n.y! + NODE_RADIUS + 3, w, h };
     });
-    for (const it of declutter(items, obstacles)) paintLabel(ctx, it.link.drawn.edge.label, it.link.drawn.mid, scale, it.hot);
+    for (const it of declutter(items, obstacles)) paintLabel(ctx, it.link.edge.label, it.d.mid, scale, it.hot);
   };
 
   const publishPositions = (ctx: CanvasRenderingContext2D, scale: number) => {
@@ -135,9 +143,9 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
           nodePointerAreaPaint={(n, color, ctx) => paintHitArea(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, color)}
           nodeLabel={(n) => n.node.title}
           linkCanvasObjectMode={() => 'replace'}
-          linkCanvasObject={(l, ctx, scale) => paintLink(ctx, l.drawn, isHot(l.drawn), scale, dimEdge(l.id))}
-          linkPointerAreaPaint={(l, color, ctx) => paintLinkHit(ctx, l.drawn, color)}
-          linkLabel={(l) => l.drawn.edge.title}
+          linkCanvasObject={(l, ctx, scale) => { const d = drawnOf(l); if (d) paintLink(ctx, d, isHot(d), scale, dimEdge(l.id)); }}
+          linkPointerAreaPaint={(l, color, ctx) => { const d = drawnOf(l); if (d) paintLinkHit(ctx, d, color); }}
+          linkLabel={(l) => l.edge.title}
           onLinkHover={(l) => setHotLink(l ? l.id : null)} onNodeHover={(n) => setHotNode(n ? n.id : null)}
           onBackgroundClick={() => setPinned(null)}
           onNodeClick={(n) => { if (fixed && n.node.kind === 'type') setPinned(n.id); if (n.node.kind === 'type' && !n.node.selected) onSelect(n.id); }}
