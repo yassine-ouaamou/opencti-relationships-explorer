@@ -3,7 +3,7 @@
 import type { GraphNode } from '../graphModel';
 
 export const NODE_RADIUS = 17;
-export const ICON_BOX = 18;
+export const ICON_BOX = 20.7; // 15% bigger than the first version (18)
 const LABEL_COLOR = '#d7dce2';
 const HALO = '#ffffff';
 

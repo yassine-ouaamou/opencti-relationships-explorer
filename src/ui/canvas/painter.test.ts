@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GraphNode } from '../graphModel';
-import { NODE_RADIUS, paintHitArea, paintNode } from './painter';
+import { ICON_BOX, NODE_RADIUS, paintHitArea, paintNode } from './painter';
 
 /** A context that records every call and property set, in order. */
 function recorder() {
@@ -33,7 +33,7 @@ describe('paintNode', () => {
     const { ctx, log } = recorder();
     paintNode(ctx, { x: 10, y: 10, node: base }, 1, [{} as Path2D, {} as Path2D]);
     expect(log.filter((l) => l.startsWith('fill(·)'))).toHaveLength(2);
-    expect(log).toContain('translate(1,1)');
+    expect(log).toContain(`translate(${Math.round((10 - ICON_BOX / 2) * 100) / 100},${Math.round((10 - ICON_BOX / 2) * 100) / 100})`);
   });
   it('writes the label under the node, centred', () => {
     const { ctx, log } = recorder();

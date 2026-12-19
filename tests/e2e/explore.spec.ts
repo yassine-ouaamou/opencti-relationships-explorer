@@ -134,3 +134,33 @@ test.describe('Focus mode (canvas)', () => {
     await expect(graph).toHaveAttribute('data-focus', '');
   });
 });
+
+test.describe('Dragging (canvas)', () => {
+  test('a link follows a node that is dragged', async ({ page }) => {
+    await open(page, 'canvas', '?type=Malware');
+    const graph = page.getByTestId('canvas-graph');
+    const pos = JSON.parse((await graph.getAttribute('data-positions'))!) as Record<string, { x: number; y: number }>;
+    const box = (await graph.boundingBox())!;
+    const a = pos.Malware!, t = pos.Tool!;
+    const mid = { x: (a.x + t.x) / 2, y: (a.y + t.y) / 2 };
+    // Is something other than the background drawn at the middle of the Malware to Tool line?
+    const painted = (p: { x: number; y: number }) => page.evaluate(({ x, y }) => {
+      const c = document.querySelector('[data-testid="canvas-graph"] canvas') as HTMLCanvasElement;
+      const o = document.createElement('canvas'); o.width = c.width; o.height = c.height;
+      const ctx = o.getContext('2d')!; ctx.drawImage(c, 0, 0);
+      const k = c.width / c.clientWidth;
+      const d = ctx.getImageData(Math.round(x * k) - 1, Math.round(y * k) - 1, 3, 3).data;
+      for (let i = 0; i < d.length; i += 4) if (d[i]! > 60 || d[i + 1]! > 60 || d[i + 2]! > 80) return true;
+      return false;
+    }, p);
+    expect(await painted(mid)).toBe(true);
+    await page.mouse.move(box.x + t.x, box.y + t.y);
+    await expect(graph).toHaveAttribute('data-focus', 'Tool');
+    await page.mouse.down();
+    await page.mouse.move(box.x + t.x + 120, box.y + t.y + 160, { steps: 8 });
+    await page.mouse.up();
+    await page.mouse.move(box.x + 5, box.y + box.height - 5);
+    await page.waitForTimeout(300);
+    expect(await painted(mid)).toBe(false);
+  });
+});
