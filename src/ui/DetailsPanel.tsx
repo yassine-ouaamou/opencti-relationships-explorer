@@ -2,6 +2,7 @@ import { Box, Chip, ButtonBase, Typography } from '@mui/material';
 import type { Model, LinkKind } from '../core/model';
 import { refDescriptions, relationshipDescriptions } from '../data/descriptions';
 import { groupFor, labelFor } from '../data/display';
+import { typeDescription } from '../data/typeDescriptions';
 import { iconFor } from './icons';
 import { tokens } from './theme';
 
@@ -71,6 +72,7 @@ export function DetailsPanel({ model, type, link, onLink, onSelect }: Props) {
           <Typography component="h2" sx={{ fontSize: 19, fontWeight: 700, lineHeight: 1.2 }}>{labelFor(type)}</Typography>
         </Box>
       </Box>
+      {typeDescription(type) && <Typography data-testid="type-description" sx={{ mt: 1.25, fontSize: 13, lineHeight: 1.5 }}>{typeDescription(type)}</Typography>}
       <Typography sx={{ mt: 1.25, fontSize: 12, color: 'text.secondary' }}>
         {`${model.neighbors(type).length} connected types · ${out.length} outgoing and ${inn.length} incoming link types`}
       </Typography>
