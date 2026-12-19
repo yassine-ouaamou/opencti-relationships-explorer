@@ -7,7 +7,9 @@ import type { Graph, GraphEdge, GraphNode } from '../graphModel';
 import { tokens } from '../theme';
 import { AccessibleList } from './AccessibleList';
 import type { CardFacts } from './cardFacts';
+import { GraphControls } from './GraphControls';
 import { CARD_W, HoverCard } from './HoverCard';
+import { keyInfo, shortcutFor } from '../shortcuts';
 import { glyphFor } from './glyphs';
 import { FADED_ALPHA, focusSet } from './focus';
 import { FAN_STEP, labelRect, layoutLink, paintLabel, paintLink, paintLinkHit, type DrawnLink } from './linkPainter';
@@ -69,17 +71,18 @@ function Inner({ graph, center, centerLabel, onSelect, card, highlight, frame, b
     else timer.current = setTimeout(() => setOpen(null), CARD_LINGER_MS);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
+  // Bring these types into view. One type: centre and zoom in (zoomToFit would zoom in as far as it can).
+  const frameIds = (list: string[], ms = 400) => {
+    const g = ref.current;
+    const ids = new Set(list);
+    const found = data.nodes.filter((x) => ids.has(x.id) && x.node.kind !== 'strip');
+    if (!g || !found.length) return false;
+    if (found.length === 1) { g.centerAt(found[0]!.x, found[0]!.y, ms); g.zoom(1.6, ms); return true; }
+    g.zoomToFit(ms, 120, (n) => ids.has(n.id as string));
+    return true;
+  };
   // Frame the search results when asked (Enter in the search box).
-  useEffect(() => {
-    if (!frame || !frame.ids.length || !ref.current) return;
-    const ids = new Set(frame.ids);
-    if (ids.size === 1) { // zoomToFit would zoom in as far as it can on one node
-      const n = data.nodes.find((x) => ids.has(x.id));
-      if (n) { ref.current.centerAt(n.x, n.y, 400); ref.current.zoom(1.6, 400); }
-      return;
-    }
-    ref.current.zoomToFit(400, 120, (n) => ids.has(n.id as string));
-  }, [frame]);
+  useEffect(() => { if (frame?.ids.length) frameIds(frame.ids); }, [frame]);
   // Focus: hover first, then the keyboard-focused button, then a pinned node (use-case view, where a click cannot navigate).
   const focusId = hotNode ?? keyNode ?? pinned;
   const focus = useMemo(() => (focusId ? focusSet(graph, focusId) : null), [graph, focusId]);
@@ -93,11 +96,36 @@ function Inner({ graph, center, centerLabel, onSelect, card, highlight, frame, b
     if (highlight && source !== undefined && !((highlight.has(source) || source === center) && (highlight.has(target!) || target === center))) return FADED_ALPHA;
     return focus && !focus.edges.has(id) ? FADED_ALPHA : 1;
   };
+  // Shortcuts: Esc clears, F fits, ? opens the list. `/` belongs to the search box. Ignored while typing in a field.
+  const actions = useRef<{ fit: () => void }>({ fit: () => undefined });
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { setPinned(null); setHotNode(null); closeCard(); } };
-    window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
+    const onKey = (e: KeyboardEvent) => {
+      const a = shortcutFor(keyInfo(e));
+      if (a === 'clear') { setPinned(null); setHotNode(null); closeCard(); }
+      else if (a === 'fit') actions.current.fit();
+      else if (a === 'help') { e.preventDefault(); setHelpOpen(true); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  useEffect(() => {
+    const sync = () => setFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  const toggleFullscreen = () => {
+    const target = box.current?.parentElement;
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void target?.requestFullscreen?.();
+  };
+  const zoomBy = (k: number) => { const g = ref.current; if (g) g.zoom(g.zoom() * k, 200); };
+  // The selection: search results, else the focused type with its neighbours; with nothing selected, the whole graph.
+  const fitSelection = () => {
+    const sel = highlight ? [...highlight] : (pinned ?? keyNode ?? hotNode) ? [...focusSet(graph, (pinned ?? keyNode ?? hotNode)!).nodes] : [];
+    if (!sel.length || !frameIds(sel, 300)) fit();
+  };
 
   useEffect(() => {
     const el = box.current;
@@ -179,6 +207,7 @@ function Inner({ graph, center, centerLabel, onSelect, card, highlight, frame, b
     el.dataset.positions = JSON.stringify(Object.fromEntries(data.nodes.map((n) => [n.id, { x: Math.round(((n.x ?? 0) - c.x) * k + size.w / 2), y: Math.round(((n.y ?? 0) - c.y) * k + size.h / 2) }])));
   };
 
+  actions.current.fit = fit;
   const centerOn = () => {
     const n = data.nodes.find((x) => x.id === center);
     if (!n || !ref.current) return;
@@ -211,6 +240,7 @@ function Inner({ graph, center, centerLabel, onSelect, card, highlight, frame, b
       {!fixed && <Box sx={{ position: 'absolute', top: 12, right: 12, zIndex: 5 }}>
         <Button size="small" variant="outlined" startIcon={<CenterFocusStrongOutlined />} onClick={centerOn} aria-label={`Center on ${centerLabel}`} title={`Back to ${centerLabel}`}>Center</Button>
       </Box>}
+      <GraphControls fullscreen={fullscreen} helpOpen={helpOpen} onZoom={zoomBy} onFit={fit} onFitSelection={fitSelection} onFullscreen={toggleFullscreen} onHelp={setHelpOpen} />
       <AccessibleList nodes={graph.nodes} onSelect={onSelect} onFocusNode={(id) => { setKeyNode(id); if (id) showCard(id); else setOpen(null); }} />
       {open && card && (() => {
         const facts = card.facts(open.id);

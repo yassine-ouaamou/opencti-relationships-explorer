@@ -9,6 +9,7 @@ import { cardFacts } from './canvas/cardFacts';
 import { buildGraph } from './graphModel';
 import { groupCounts, hideGroups, toggleHidden } from './groupFilter';
 import { matchNodes } from './graphSearch';
+import { keyInfo, shortcutFor } from './shortcuts';
 import { tokens } from './theme';
 
 interface Props { type: string; hide: string[]; onHide: (hide: string[]) => void; onSelect: (type: string) => void; onExplain: (type: string, link: string) => void }
@@ -34,8 +35,7 @@ export function ExploreView({ type, hide, onHide, onSelect, onExplain }: Props) 
   const highlight = useMemo(() => (matches.length ? new Set(matches) : null), [matches]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable))) return;
+      if (shortcutFor(keyInfo(e)) !== 'search') return;
       e.preventDefault();
       box.current?.focus();
     };
@@ -45,7 +45,7 @@ export function ExploreView({ type, hide, onHide, onSelect, onExplain }: Props) 
   useEffect(() => { setQuery(''); setFrame(null); }, [type]);
   const card = useMemo(() => ({ facts: (id: string) => cardFacts(model, id), onOpen: onSelect, onExplain }), [onSelect, onExplain]);
   return (
-    <Box sx={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 0 }}>
+    <Box sx={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 0, '&:fullscreen': { bgcolor: tokens.layer0 } }}>
       <CanvasGraph graph={graph} center={type} centerLabel={labelFor(type)} onSelect={onSelect} card={card} bottom={LEGEND_H} highlight={highlight} frame={frame} />
       <Box sx={{ position: 'absolute', top: 12, left: 12, zIndex: 5, display: 'flex', alignItems: 'center', gap: 1 }}>
         <InputBase
