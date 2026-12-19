@@ -8,6 +8,13 @@ const model = defaultModel();
 const base = { model, type: 'Malware', link: '', onLink: () => {}, onSelect: () => {} };
 
 describe('DetailsPanel', () => {
+  it('shows the description under the name, and nothing when a type has none', () => {
+    const { rerender } = render(<DetailsPanel {...base} />);
+    expect(screen.getByTestId('type-description')).toHaveTextContent('Malicious software');
+    rerender(<DetailsPanel {...base} type="Persona" />);
+    expect(screen.queryByTestId('type-description')).toBeNull();
+  });
+
   it('shows the type, its counts and its outgoing and incoming links', () => {
     render(<DetailsPanel {...base} />);
     expect(screen.getByRole('heading', { level: 2, name: 'Malware' })).toBeInTheDocument();

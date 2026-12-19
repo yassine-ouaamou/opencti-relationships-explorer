@@ -126,6 +126,10 @@ test.describe('Focus mode (canvas)', () => {
     await page.mouse.move(box.x + pos.Channel!.x, box.y + pos.Channel!.y); // the canvas picks what is under the pointer on move
     await expect(graph).toHaveAttribute('data-focus', 'Channel'); // hover is picked up
     await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(250);
+    await expect(page.getByRole('dialog', { name: 'Channel', exact: true })).toBeVisible(); // the click also opens the type popin
+    await page.keyboard.press('Escape'); // closes the popin, the focus stays pinned
+    await expect(page.getByRole('dialog', { name: 'Channel', exact: true })).toHaveCount(0);
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur()); // the popin hands the keyboard focus back to the list
     await page.mouse.move(box.x + 5, box.y + box.height - 5);
     await expect(graph).toHaveAttribute('data-focus', 'Channel');
     await page.keyboard.press('Escape');
@@ -425,5 +429,34 @@ test.describe('Shortest path', () => {
     await open(page, '?path=Domain-Name,Threat-Actor-Group');
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  });
+});
+
+test.describe('Type descriptions', () => {
+  const serious = async (page: import('@playwright/test').Page) => {
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id);
+  };
+
+  test('Explore shows the description of the selected type under its name', async ({ page }) => {
+    await open(page, '?type=Malware');
+    await expect(page.getByRole('complementary', { name: 'Details' }).getByTestId('type-description')).toContainText('Malicious software');
+    await pick(page, 'Tool');
+    await expect(page.getByRole('complementary', { name: 'Details' }).getByTestId('type-description')).toContainText('Legitimate software');
+    expect(await serious(page)).toEqual([]);
+  });
+
+  test('Use cases: Enter on a type opens a popin with its description, Escape and the close button close it', async ({ page }) => {
+    await open(page, '?view=usecases');
+    await pick(page, 'Channel');
+    const popin = page.getByRole('dialog', { name: 'Channel', exact: true });
+    await expect(popin.getByTestId('type-description')).toContainText('distribute content');
+    expect(await serious(page)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(popin).toHaveCount(0);
+    await pick(page, 'Narrative');
+    const narrative = page.getByRole('dialog', { name: 'Narrative', exact: true });
+    await narrative.getByRole('button', { name: 'Close' }).click();
+    await expect(narrative).toHaveCount(0);
   });
 });
