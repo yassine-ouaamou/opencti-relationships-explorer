@@ -2,7 +2,7 @@
 // against a recording context. No React here.
 import type { GraphNode } from '../graphModel';
 
-export const NODE_RADIUS = 17;
+export const NODE_RADIUS = 19.55; // 15% bigger than the first version (17)
 export const ICON_BOX = 20.7; // 15% bigger than the first version (18)
 const LABEL_COLOR = '#d7dce2';
 const HALO = '#ffffff';
@@ -11,8 +11,8 @@ const HALO = '#ffffff';
 export interface CanvasNode { x: number; y: number; node: GraphNode }
 
 export function labelFont(scale: number): string {
-  // Readable at any zoom: never smaller than 11px on screen.
-  return `500 ${Math.max(11, 12 / scale) / 1}px 'IBM Plex Sans', system-ui, sans-serif`;
+  // Readable at any zoom: never smaller than 12.65px on screen (11px + 15%).
+  return `500 ${Math.max(12.65, 13.8 / scale)}px 'IBM Plex Sans', system-ui, sans-serif`;
 }
 
 /** Tinted disc, ring in the group colour, icon, label under the node. Selected nodes get a white halo. */
@@ -39,7 +39,7 @@ export function paintNode(ctx: CanvasRenderingContext2D, { x, y, node }: CanvasN
   ctx.save();
   ctx.globalAlpha = fade;
   ctx.font = labelFont(scale); ctx.fillStyle = LABEL_COLOR; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  ctx.fillText(node.label, x, y + r + 4);
+  ctx.fillText(node.label, x, y + r + 5);
   ctx.restore();
 }
 
@@ -62,7 +62,7 @@ export function paintHitArea(ctx: CanvasRenderingContext2D, { x, y, node }: Canv
   ctx.save();
   ctx.fillStyle = color;
   ctx.beginPath(); ctx.arc(x, y, NODE_RADIUS + 6, 0, Math.PI * 2); ctx.fill();
-  const w = Math.max(60, node.label.length * 7), top = y + NODE_RADIUS;
-  ctx.fillRect(x - w / 2, top, w, 22);
+  const w = Math.max(60, node.label.length * 8), top = y + NODE_RADIUS;
+  ctx.fillRect(x - w / 2, top, w, 25);
   ctx.restore();
 }

@@ -38,13 +38,13 @@ describe('paintNode', () => {
   it('writes the label under the node, centred', () => {
     const { ctx, log } = recorder();
     paintNode(ctx, { x: 40, y: 20, node: base }, 1, glyph);
-    expect(log).toContain(`fillText(Malware,40,${20 + NODE_RADIUS + 4})`);
+    expect(log).toContain(`fillText(Malware,40,${20 + NODE_RADIUS + 5})`);
     expect(log).toContain('textAlign=center');
   });
   it('keeps the label readable when zoomed out', () => {
     const { ctx, log } = recorder();
     paintNode(ctx, { x: 0, y: 0, node: base }, 0.2, glyph);
-    expect(log.find((l) => l.startsWith('font='))).toContain('60px');
+    expect(log.find((l) => l.startsWith('font='))).toContain('69px');
   });
   it('adds a white halo for the selected node, and only for it', () => {
     const plain = recorder(), sel = recorder();

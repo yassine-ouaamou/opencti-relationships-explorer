@@ -108,8 +108,8 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
       return [{ link: l, d, hot, rect: labelRect(ctx, l.edge.label, d.mid, scale), priority: hot ? 2 : 1 }];
     });
     const obstacles: Rect[] = data.nodes.filter((n) => n.node.kind !== 'strip').map((n) => {
-      const w = n.node.label.length * 6.6 / scale * Math.max(1, scale), h = 16 / scale * Math.max(1, scale);
-      return { x: n.x! - w / 2, y: n.y! + NODE_RADIUS + 2, w, h };
+      const w = n.node.label.length * 7.6 / scale * Math.max(1, scale), h = 18 / scale * Math.max(1, scale);
+      return { x: n.x! - w / 2, y: n.y! + NODE_RADIUS + 3, w, h };
     });
     for (const it of declutter(items, obstacles)) paintLabel(ctx, it.link.edge.label, it.d.mid, scale, it.hot);
   };
