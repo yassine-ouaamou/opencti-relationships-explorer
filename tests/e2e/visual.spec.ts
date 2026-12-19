@@ -33,3 +33,9 @@ test('focus mode: Malware, Tool focused', async ({ page }) => {
   await page.waitForTimeout(400);
   await expect(page).toHaveScreenshot('canvas-focus-malware-tool.png', { maxDiffPixelRatio: 0.002 });
 });
+
+test('shortest path: Domain Name to Threat Actor Group', async ({ page }) => {
+  await open(page, '?path=Domain-Name,Threat-Actor-Group');
+  await page.waitForTimeout(300);
+  await expect(page).toHaveScreenshot('canvas-path-domain-name-threat-actor-group.png', { maxDiffPixelRatio: 0.002 });
+});

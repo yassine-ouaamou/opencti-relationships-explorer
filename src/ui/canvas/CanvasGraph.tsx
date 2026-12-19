@@ -29,7 +29,7 @@ const CARD_LINGER_MS = 250;
 const CARD_H = 170;
 
 /** What the hover card needs: the facts of a type and what its buttons do. No `onOpen` or `onExplain` hides that button. */
-export interface CardSupport { facts: (id: string) => CardFacts | undefined; onOpen?: (id: string) => void; onExplain?: (id: string, link: string) => void }
+export interface CardSupport { facts: (id: string) => CardFacts | undefined; onOpen?: (id: string) => void; onExplain?: (id: string, link: string) => void; onPath?: (id: string) => void; pathLabel?: string }
 
 interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void; card?: CardSupport; /** Search results: when set, every other type fades. */ highlight?: ReadonlySet<string> | null; /** Ask the view to frame these types (a new `seq` is a new request). */ frame?: { ids: string[]; seq: number } | null; /** Height of the bar below the canvas, in px. */ bottom?: number; /** Use-case view: no "Center" button, nothing to select. */ fixed?: boolean }
 
@@ -232,7 +232,7 @@ function Inner({ graph, center, centerLabel, onSelect, card, highlight, frame, b
           onBackgroundClick={() => setPinned(null)}
           onNodeDrag={closeCard}
           onNodeDragEnd={(_n, d) => { if (Math.hypot(d.x, d.y) > 0) dragEnd.current = performance.now(); }}
-          onNodeClick={(n) => { if (performance.now() - dragEnd.current < DRAG_CLICK_MS) return; if (fixed && n.node.kind === 'type') setPinned(n.id); if (n.node.kind === 'type' && !n.node.selected) onSelect(n.id); }}
+          onNodeClick={(n, ev) => { if (performance.now() - dragEnd.current < DRAG_CLICK_MS) return; if (ev.shiftKey && card?.onPath && n.node.kind === 'type' && n.id !== center) { card.onPath(n.id); return; } if (fixed && n.node.kind === 'type') setPinned(n.id); if (n.node.kind === 'type' && !n.node.selected) onSelect(n.id); }}
           onRenderFramePre={(ctx, scale) => data.nodes.forEach((n) => { if (n.node.kind === 'strip') paintStrip(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale); })}
           onEngineStop={fit} onRenderFramePost={publishPositions}
         />
@@ -247,7 +247,8 @@ function Inner({ graph, center, centerLabel, onSelect, card, highlight, frame, b
         if (!facts) return null;
         const linkFor = (id: string) => { const u = new URL(window.location.href); if (!fixed) u.searchParams.set('type', id); return u.toString(); };
         return <HoverCard facts={facts} x={open.x} y={open.y} linkFor={linkFor} onClose={closeCard} onEnter={stopTimer} onLeave={() => { timer.current = setTimeout(() => setOpen(null), CARD_LINGER_MS); }}
-          onOpen={card.onOpen && ((id) => { closeCard(); card.onOpen!(id); })} onExplain={card.onExplain && ((id, link) => { closeCard(); card.onExplain!(id, link); })} />;
+          onOpen={card.onOpen && ((id) => { closeCard(); card.onOpen!(id); })} onExplain={card.onExplain && ((id, link) => { closeCard(); card.onExplain!(id, link); })}
+          onPath={card.onPath && open.id !== center ? ((id) => { closeCard(); card.onPath!(id); }) : undefined} pathLabel={card.pathLabel} />;
       })()}
     </Box>
   );

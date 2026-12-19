@@ -13,6 +13,9 @@ interface Props {
   y: number;
   onOpen?: (id: string) => void;
   onExplain?: (id: string, link: string) => void;
+  /** Show the shortest paths from the centre to this type. */
+  onPath?: (id: string) => void;
+  pathLabel?: string;
   /** Link to this view for the type; the card copies it. */
   linkFor: (id: string) => string;
   onClose: () => void;
@@ -21,7 +24,7 @@ interface Props {
 }
 
 /** A small card with the key facts of a type and three actions. */
-export function HoverCard({ facts, x, y, onOpen, onExplain, linkFor, onClose, onEnter, onLeave }: Props) {
+export function HoverCard({ facts, x, y, onOpen, onExplain, onPath, pathLabel, linkFor, onClose, onEnter, onLeave }: Props) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try { await navigator.clipboard.writeText(linkFor(facts.id)); setCopied(true); } catch { setCopied(false); }
@@ -45,8 +48,9 @@ export function HoverCard({ facts, x, y, onOpen, onExplain, linkFor, onClose, on
           ))}
         </Box>
       )}
-      <Box sx={{ mt: 1, display: 'flex', gap: 1, alignItems: 'center' }}>
+      <Box sx={{ mt: 1, display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
         {onOpen && <Button size="small" variant="contained" onClick={() => onOpen(facts.id)}>Open</Button>}
+        {onPath && <Button size="small" variant="outlined" onClick={() => onPath(facts.id)}>{pathLabel ?? 'Find path'}</Button>}
         <Button size="small" variant="outlined" onClick={copy}>Copy link</Button>
         <Typography role="status" sx={{ fontSize: 12, color: 'text.secondary' }}>{copied ? 'Copied' : ''}</Typography>
       </Box>

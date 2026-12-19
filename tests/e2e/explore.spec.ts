@@ -374,3 +374,56 @@ test.describe('Graph controls', () => {
     expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
   });
 });
+
+test.describe('Shortest path', () => {
+  type P = import('@playwright/test').Page;
+  const at = async (page: P, id: string) => {
+    const graph = page.getByTestId('canvas-graph');
+    const pos = JSON.parse((await graph.getAttribute('data-positions'))!) as Record<string, { x: number; y: number }>;
+    const box = (await graph.boundingBox())!;
+    return { x: box.x + pos[id]!.x, y: box.y + pos[id]!.y };
+  };
+
+  test('a path link opens the path view with the steps explained, and Clear path goes back', async ({ page }) => {
+    await open(page, '?path=Domain-Name,Threat-Actor-Group');
+    const panel = page.getByRole('complementary', { name: 'Path' });
+    await expect(panel.getByRole('heading', { level: 2 })).toHaveText('Domain Name to Threat Actor Group');
+    await expect(panel).toContainText('shortest');
+    await expect(panel.getByRole('list', { name: 'Paths' }).getByRole('listitem').first()).toContainText('Domain Name →');
+    await expect(panel.getByRole('heading', { name: 'Links on the path' })).toBeVisible();
+    const list = page.getByRole('list', { name: 'Graph types' });
+    await expect(list.getByRole('button', { name: 'Domain Name', exact: true })).toHaveCount(1);
+    await expect(list.getByRole('button', { name: 'Threat Actor Group', exact: true })).toHaveCount(1);
+    await panel.getByRole('button', { name: 'Clear path' }).click();
+    await expect(page).not.toHaveURL(/path=/);
+    await expect(page.getByRole('complementary', { name: 'Path' })).toHaveCount(0);
+  });
+
+  test('the hover card starts a path from the centre, and Escape leaves it', async ({ page }) => {
+    await open(page, '?type=Domain-Name');
+    const p = await at(page, 'Malware');
+    await page.mouse.move(p.x, p.y);
+    await page.getByRole('dialog', { name: 'Malware details' }).getByRole('button', { name: 'Path from Domain Name' }).click();
+    await expect(page).toHaveURL(/path=Domain-Name,Malware/);
+    await expect(page.getByRole('complementary', { name: 'Path' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page).not.toHaveURL(/path=/);
+  });
+
+  test('shift+click on a type starts a path from the centre', async ({ page }) => {
+    await open(page, '?type=Domain-Name');
+    const p = await at(page, 'Malware');
+    await page.mouse.move(p.x, p.y);
+    await expect(page.getByTestId('canvas-graph')).toHaveAttribute('data-focus', 'Malware');
+    await page.keyboard.down('Shift');
+    await page.mouse.down(); await page.mouse.up();
+    await page.keyboard.up('Shift');
+    await expect(page).toHaveURL(/path=Domain-Name,Malware/);
+  });
+
+  test('path view has no serious accessibility problem', async ({ page }) => {
+    await open(page, '?path=Domain-Name,Threat-Actor-Group');
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  });
+});
