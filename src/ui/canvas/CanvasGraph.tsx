@@ -34,7 +34,7 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
   const lastView = useRef('');
   const fitted = useRef(false);
   // The library can send a click right after a drag is released. A drag must only move the node, so that click is ignored.
-  const dragEnd = useRef(0);
+  const dragEnd = useRef(-Infinity);
   const [hotLink, setHotLink] = useState<string | null>(null);
   const [hotNode, setHotNode] = useState<string | null>(null);
   const [keyNode, setKeyNode] = useState<string | null>(null);
@@ -152,7 +152,7 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
           linkLabel={(l) => l.edge.title}
           onLinkHover={(l) => setHotLink(l ? l.id : null)} onNodeHover={(n) => setHotNode(n ? n.id : null)}
           onBackgroundClick={() => setPinned(null)}
-          onNodeDragEnd={() => { dragEnd.current = performance.now(); }}
+          onNodeDragEnd={(_n, d) => { if (Math.hypot(d.x, d.y) > 0) dragEnd.current = performance.now(); }}
           onNodeClick={(n) => { if (performance.now() - dragEnd.current < DRAG_CLICK_MS) return; if (fixed && n.node.kind === 'type') setPinned(n.id); if (n.node.kind === 'type' && !n.node.selected) onSelect(n.id); }}
           onRenderFramePre={(ctx, scale) => data.nodes.forEach((n) => { if (n.node.kind === 'strip') paintStrip(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale); })}
           onEngineStop={fit} onRenderFramePost={publishPositions}
