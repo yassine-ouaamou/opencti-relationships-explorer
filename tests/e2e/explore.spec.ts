@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { open, pick } from './renderers';
 
@@ -182,5 +183,54 @@ test.describe('Dragging does not select (canvas)', () => {
       await page.reload();
       await expect(graph).toHaveAttribute('data-ready', 'true');
     }
+  });
+});
+
+test.describe('Hover card', () => {
+  async function hover(page: import('@playwright/test').Page, id: string) {
+    const graph = page.getByTestId('canvas-graph');
+    const pos = JSON.parse((await graph.getAttribute('data-positions'))!) as Record<string, { x: number; y: number }>;
+    const box = (await graph.boundingBox())!;
+    await page.mouse.move(box.x + pos[id]!.x, box.y + pos[id]!.y);
+  }
+
+  test('hovering a type shows its card, and Open makes it the centre', async ({ page }) => {
+    await open(page, '?type=Malware');
+    await hover(page, 'Tool');
+    const card = page.getByRole('dialog', { name: 'Tool details' });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('Entity · Arsenal');
+    await expect(card).toContainText('link types');
+    await card.getByRole('button', { name: 'Open' }).click();
+    await expect(page).toHaveURL(/type=Tool/);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('Explain a link opens it in the details panel', async ({ page }) => {
+    await open(page, '?type=Malware');
+    await hover(page, 'Tool');
+    const card = page.getByRole('dialog', { name: 'Tool details' });
+    await card.getByRole('button', { name: /^Explain / }).first().click();
+    await expect(page).toHaveURL(/type=Tool&link=/);
+  });
+
+  test('moving away or Escape closes the card; keyboard focus shows it', async ({ page }) => {
+    await open(page, '?type=Malware');
+    await hover(page, 'Tool');
+    await expect(page.getByRole('dialog', { name: 'Tool details' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    const box = (await page.getByTestId('canvas-graph').boundingBox())!;
+    await page.mouse.move(box.x + 5, box.y + box.height - 5);
+    await page.getByRole('list', { name: 'Graph types' }).getByRole('button', { name: 'Vulnerability', exact: true }).focus();
+    await expect(page.getByRole('dialog', { name: 'Vulnerability details' })).toBeVisible();
+  });
+
+  test('the card has no serious accessibility problem', async ({ page }) => {
+    await open(page, '?type=Malware');
+    await hover(page, 'Tool');
+    await expect(page.getByRole('dialog', { name: 'Tool details' })).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
   });
 });
