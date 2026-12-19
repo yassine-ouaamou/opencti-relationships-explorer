@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { open, pick, RENDERERS } from './renderers';
+import { open, pick } from './renderers';
 
-for (const renderer of RENDERERS) {
-  test.describe(`Explore (${renderer})`, () => {
+test.describe('Explore', () => {
+  {
     test('opens on Malware with its neighbors around it', async ({ page }) => {
-      await open(page, renderer);
+      await open(page);
       const graph = page.getByRole('main', { name: 'Explorer' });
       await expect(graph.getByRole('button', { name: 'Malware', exact: true })).toBeVisible();
       await expect(graph.getByRole('button', { name: 'Intrusion Set', exact: true })).toHaveCount(1);
@@ -13,20 +13,20 @@ for (const renderer of RENDERERS) {
     });
 
     test('keeps the selected type in the URL and opens it from a link', async ({ page }) => {
-      await open(page, renderer, '?type=Narrative');
+      await open(page, '?type=Narrative');
       await expect(page.getByRole('complementary', { name: 'Types' }).getByRole('button', { name: 'Narrative', exact: true })).toHaveAttribute('aria-current', 'true');
       await page.getByRole('complementary', { name: 'Types' }).getByRole('button', { name: 'Tool', exact: true }).click();
       await expect(page).toHaveURL(/type=Tool/);
     });
 
     test('selecting a neighbor in the graph opens it', async ({ page }) => {
-      await open(page, renderer, '?type=Domain-Name');
-      await pick(page, renderer, 'IPv4 Addr');
+      await open(page, '?type=Domain-Name');
+      await pick(page, 'IPv4 Addr');
       await expect(page).toHaveURL(/type=IPv4-Addr/);
     });
 
     test('has no related-to switch, and an old generic link still opens', async ({ page }) => {
-      await open(page, renderer, '?type=Language&generic=1');
+      await open(page, '?type=Language&generic=1');
       await expect(page.getByRole('switch')).toHaveCount(0);
       const graph = page.getByRole('main', { name: 'Explorer' });
       await expect(graph.getByRole('button', { name: 'Channel', exact: true })).toBeVisible();
@@ -34,21 +34,21 @@ for (const renderer of RENDERERS) {
     });
 
     test('a container shows what it contains, never an empty graph', async ({ page }) => {
-      await open(page, renderer, '?type=Report');
+      await open(page, '?type=Report');
       await expect(page.getByRole('main', { name: 'Explorer' }).getByRole('button', { name: 'Any type', exact: true })).toBeVisible();
     });
 
     test('observables are in the list and have links', async ({ page }) => {
-      await open(page, renderer, '?type=Domain-Name');
+      await open(page, '?type=Domain-Name');
       const graph = page.getByRole('main', { name: 'Explorer' });
       await expect(graph.getByRole('button', { name: 'IPv4 Addr', exact: true })).toBeVisible();
     });
-  });
-}
+  }
+});
 
-test.describe('Explore (canvas only)', () => {
+test.describe('Explore canvas', () => {
   test('clicking a node on the canvas selects it, clicking the background does nothing', async ({ page }) => {
-    await open(page, 'canvas', '?type=Malware');
+    await open(page, '?type=Malware');
     const box = (await page.getByTestId('canvas-graph').boundingBox())!;
     const positions = JSON.parse((await page.getByTestId('canvas-graph').getAttribute('data-positions'))!) as Record<string, { x: number; y: number }>;
     await page.mouse.click(box.x + 8, box.y + box.height - 8);
@@ -59,7 +59,7 @@ test.describe('Explore (canvas only)', () => {
   });
 
   test('the centre node is marked current and Center keeps working', async ({ page }) => {
-    await open(page, 'canvas', '?type=Tool');
+    await open(page, '?type=Tool');
     await expect(page.getByRole('main', { name: 'Explorer' }).getByRole('button', { name: 'Tool', exact: true })).toHaveAttribute('aria-current', 'true');
     await page.getByRole('button', { name: 'Center on Tool' }).click();
     await expect(page.getByTestId('canvas-graph')).toHaveAttribute('data-ready', 'true');
@@ -84,21 +84,19 @@ test.describe('Details panel', () => {
 });
 
 test.describe('Use cases', () => {
-  for (const renderer of RENDERERS) {
-    test(`FIMI view shows separate sub-types in group boxes and all links found (${renderer})`, async ({ page }) => {
-      await open(page, renderer, '?view=usecases');
-      const main = page.getByRole('main', { name: 'Explorer' });
-      for (const n of ['Threat Actor Group', 'Threat Actor Individual', 'Channel', 'Narrative', 'Country', 'City']) {
-        await expect(main.getByRole('button', { name: n, exact: true })).toBeVisible();
-      }
-      await expect(page.getByRole('region', { name: 'Checks' })).toContainText('links found');
-    });
-  }
+  test('FIMI view shows separate sub-types in group boxes and all links found', async ({ page }) => {
+    await open(page, '?view=usecases');
+    const main = page.getByRole('main', { name: 'Explorer' });
+    for (const n of ['Threat Actor Group', 'Threat Actor Individual', 'Channel', 'Narrative', 'Country', 'City']) {
+      await expect(main.getByRole('button', { name: n, exact: true })).toBeVisible();
+    }
+    await expect(page.getByRole('region', { name: 'Checks' })).toContainText('links found');
+  });
 });
 
 test.describe('Focus mode (canvas)', () => {
   test('keyboard focus on a type focuses it, and every type stays reachable', async ({ page }) => {
-    await open(page, 'canvas', '?type=Malware');
+    await open(page, '?type=Malware');
     const graph = page.getByTestId('canvas-graph');
     const list = page.getByRole('list', { name: 'Graph types' });
     await list.getByRole('button', { name: 'Tool', exact: true }).focus();
@@ -109,7 +107,7 @@ test.describe('Focus mode (canvas)', () => {
   });
 
   test('hovering a node focuses it and leaving clears it', async ({ page }) => {
-    await open(page, 'canvas', '?type=Malware');
+    await open(page, '?type=Malware');
     const graph = page.getByTestId('canvas-graph');
     const pos = JSON.parse((await graph.getAttribute('data-positions'))!) as Record<string, { x: number; y: number }>;
     const box = (await graph.boundingBox())!;
@@ -120,7 +118,7 @@ test.describe('Focus mode (canvas)', () => {
   });
 
   test('a click pins focus in a use case and Escape clears it', async ({ page }) => {
-    await open(page, 'canvas', '?view=usecases');
+    await open(page, '?view=usecases');
     const graph = page.getByTestId('canvas-graph');
     const pos = JSON.parse((await graph.getAttribute('data-positions'))!) as Record<string, { x: number; y: number }>;
     const box = (await graph.boundingBox())!;
@@ -136,7 +134,7 @@ test.describe('Focus mode (canvas)', () => {
 
 test.describe('Dragging (canvas)', () => {
   test('a link follows a node that is dragged', async ({ page }) => {
-    await open(page, 'canvas', '?type=Malware');
+    await open(page, '?type=Malware');
     const graph = page.getByTestId('canvas-graph');
     const pos = JSON.parse((await graph.getAttribute('data-positions'))!) as Record<string, { x: number; y: number }>;
     const box = (await graph.boundingBox())!;
@@ -166,7 +164,7 @@ test.describe('Dragging (canvas)', () => {
 
 test.describe('Dragging does not select (canvas)', () => {
   test('releasing a dragged type does not open its graph', async ({ page }) => {
-    await open(page, 'canvas', '?type=Malware');
+    await open(page, '?type=Malware');
     const graph = page.getByTestId('canvas-graph');
     const pos = JSON.parse((await graph.getAttribute('data-positions'))!) as Record<string, { x: number; y: number }>;
     const box = (await graph.boundingBox())!;

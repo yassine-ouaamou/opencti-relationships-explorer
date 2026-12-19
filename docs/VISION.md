@@ -39,7 +39,7 @@ Login, backend, editing OpenCTI data, mobile-first layout.
 ## Architecture
 
 Goal: moving this app into OpenCTI as a page must be the easiest possible.
-Mirror the OpenCTI stack: React 19, TypeScript (strict), Vite, Vitest, Playwright, `@filigran/design-system` first (MUI only as fallback, gaps recorded), `reactflow` for graphs. No Relay in v1.
+Mirror the OpenCTI stack: React 19, TypeScript (strict), Vite, Vitest, Playwright, `@filigran/design-system` first (MUI only as fallback, gaps recorded), `react-force-graph-2d` (canvas) for graphs, as OpenCTI does. No Relay in v1.
 
 ```
 core/  pure TypeScript, no React. Schema types, SchemaSource interface, queries
@@ -110,3 +110,4 @@ Migration into OpenCTI = replace the data adapter, mount `ui/` as a route.
 - **Use-case view (issue #1)** is live: fixed group boxes, sub-types as separate nodes, links checked against the schema. A link missing from the schema is drawn dashed with `?` and listed under "to check". Group-level links (`@threats uses @techniques`) draw one edge between boxes.
 - **Matrix view removed** (user decision).
 - **Tests:** unit and component (Vitest, jsdom), end-to-end and accessibility (Playwright, axe). CI runs lint, typecheck, unit tests and build. `deploy.yml` publishes `dist` to GitHub Pages (set Pages source to "GitHub Actions" once).
+- **Graph renderer (issues #26, #37):** the graph is drawn on a canvas with `react-force-graph-2d` 1.29.3, the library OpenCTI uses. Our own layout pins every node, the force simulation does not run. Reactflow was removed after one release as a fallback. Bundle size went from 1,095 kB (340 kB gzip) with both libraries to 962 kB (298 kB gzip) with the canvas only. See `docs/decisions/0006-canvas-graph-renderer.md`.

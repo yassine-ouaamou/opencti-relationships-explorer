@@ -25,8 +25,7 @@
     "mdi-material-ui": "8.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-force-graph-2d": "1.29.3",
-    "reactflow": "11.11.4"
+    "react-force-graph-2d": "1.29.3"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
