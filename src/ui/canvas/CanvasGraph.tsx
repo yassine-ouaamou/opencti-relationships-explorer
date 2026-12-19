@@ -17,6 +17,8 @@ interface L extends LinkObject<N> { id: string; edge: GraphEdge; curve: number }
 /** Zoom at which every link label is shown, when the graph has many links. */
 const LABEL_ZOOM = 1.1;
 const LABELS_ALWAYS_MAX = 14;
+/** A click this soon after a drag ended is part of the drag. */
+const DRAG_CLICK_MS = 400;
 
 interface Props { graph: Graph; center: string; centerLabel: string; onSelect: (type: string) => void; /** Use-case view: no "Center" button, nothing to select. */ fixed?: boolean }
 
@@ -31,6 +33,8 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
   const [ready, setReady] = useState(false);
   const lastView = useRef('');
   const fitted = useRef(false);
+  // The library can send a click right after a drag is released. A drag must only move the node, so that click is ignored.
+  const dragEnd = useRef(0);
   const [hotLink, setHotLink] = useState<string | null>(null);
   const [hotNode, setHotNode] = useState<string | null>(null);
   const [keyNode, setKeyNode] = useState<string | null>(null);
@@ -148,7 +152,8 @@ function Inner({ graph, center, centerLabel, onSelect, fixed }: Props) {
           linkLabel={(l) => l.edge.title}
           onLinkHover={(l) => setHotLink(l ? l.id : null)} onNodeHover={(n) => setHotNode(n ? n.id : null)}
           onBackgroundClick={() => setPinned(null)}
-          onNodeClick={(n) => { if (fixed && n.node.kind === 'type') setPinned(n.id); if (n.node.kind === 'type' && !n.node.selected) onSelect(n.id); }}
+          onNodeDragEnd={() => { dragEnd.current = performance.now(); }}
+          onNodeClick={(n) => { if (performance.now() - dragEnd.current < DRAG_CLICK_MS) return; if (fixed && n.node.kind === 'type') setPinned(n.id); if (n.node.kind === 'type' && !n.node.selected) onSelect(n.id); }}
           onRenderFramePre={(ctx, scale) => data.nodes.forEach((n) => { if (n.node.kind === 'strip') paintStrip(ctx, { x: n.x ?? 0, y: n.y ?? 0, node: n.node }, scale); })}
           onEngineStop={fit} onRenderFramePost={publishPositions}
         />

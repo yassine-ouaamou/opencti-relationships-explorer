@@ -164,3 +164,26 @@ test.describe('Dragging (canvas)', () => {
     expect(await painted(mid)).toBe(false);
   });
 });
+
+test.describe('Dragging does not select (canvas)', () => {
+  test('releasing a dragged type does not open its graph', async ({ page }) => {
+    await open(page, 'canvas', '?type=Malware');
+    const graph = page.getByTestId('canvas-graph');
+    const pos = JSON.parse((await graph.getAttribute('data-positions'))!) as Record<string, { x: number; y: number }>;
+    const box = (await graph.boundingBox())!;
+    const t = pos.Tool!;
+    for (const [dx, dy] of [[120, 160], [6, 4], [-40, 10]] as const) {
+      await page.mouse.move(box.x + t.x, box.y + t.y);
+      await expect(graph).toHaveAttribute('data-focus', 'Tool');
+      await page.mouse.down();
+      await page.mouse.move(box.x + t.x + dx, box.y + t.y + dy, { steps: 5 });
+      await page.mouse.up();
+      await page.waitForTimeout(300);
+      await expect(page).toHaveURL(/type=Malware/);
+      await page.mouse.move(box.x + t.x, box.y + t.y); // back to the start spot for the next round
+      await page.mouse.move(box.x + 5, box.y + box.height - 5);
+      await page.reload();
+      await expect(graph).toHaveAttribute('data-ready', 'true');
+    }
+  });
+});
