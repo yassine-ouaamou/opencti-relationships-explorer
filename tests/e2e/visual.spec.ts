@@ -30,7 +30,7 @@ const types: [string, string][] = [
 
 for (const [name, type] of types) {
   test(`explore: ${type}`, async ({ page }) => {
-    await page.goto(`./?type=${type}`);
+    await page.goto(`./?type=${type}&renderer=flow`);
     await page.getByRole('main', { name: 'Explorer' }).waitFor();
     await settled(page);
     await expect(page).toHaveScreenshot(`explore-${name}.png`, { maxDiffPixelRatio: 0.002 });
@@ -38,7 +38,7 @@ for (const [name, type] of types) {
 }
 
 test('use case: FIMI', async ({ page }) => {
-  await page.goto('./?view=usecases');
+  await page.goto('./?view=usecases&renderer=flow');
   await page.getByRole('region', { name: 'Checks' }).waitFor();
   await settled(page);
   await expect(page).toHaveScreenshot('usecase-fimi.png', { maxDiffPixelRatio: 0.002 });
