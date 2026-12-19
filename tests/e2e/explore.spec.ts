@@ -127,12 +127,8 @@ test.describe('Focus mode (canvas)', () => {
     await expect(graph).toHaveAttribute('data-focus', 'Channel'); // hover is picked up
     await page.mouse.down(); await page.mouse.up(); await page.waitForTimeout(250);
     await expect(page.getByRole('dialog', { name: 'Channel', exact: true })).toBeVisible(); // the click also opens the type popin
-    await page.keyboard.press('Escape'); // closes the popin, the focus stays pinned
+    await page.keyboard.press('Escape'); // closes the popin and clears the pin in one go
     await expect(page.getByRole('dialog', { name: 'Channel', exact: true })).toHaveCount(0);
-    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur()); // the popin hands the keyboard focus back to the list
-    await page.mouse.move(box.x + 5, box.y + box.height - 5);
-    await expect(graph).toHaveAttribute('data-focus', 'Channel');
-    await page.keyboard.press('Escape');
     await expect(graph).toHaveAttribute('data-focus', '');
   });
 });

@@ -1,4 +1,6 @@
-import { Box, Dialog, DialogContent, DialogTitle, IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from 'filigran-ui';
+import { hideUnnamedIcons } from '../fdsDialog';
 import { Add, CenterFocusWeak, FitScreen, Fullscreen, FullscreenExit, KeyboardOutlined, Remove } from '@mui/icons-material';
 import { SHORTCUTS } from '../shortcuts';
 import { tokens } from '../theme';
@@ -32,9 +34,12 @@ export function GraphControls({ fullscreen, helpOpen, onZoom, onFit, onFitSelect
         {item(fullscreen ? 'Exit full screen' : 'Full screen', fullscreen ? <FullscreenExit fontSize="small" /> : <Fullscreen fontSize="small" />, onFullscreen)}
         {item('Keyboard shortcuts', <KeyboardOutlined fontSize="small" />, () => onHelp(true))}
       </Box>
-      <Dialog open={helpOpen} onClose={() => onHelp(false)} aria-labelledby="shortcuts-title">
-        <DialogTitle id="shortcuts-title">Keyboard shortcuts</DialogTitle>
-        <DialogContent>
+      <Dialog open={helpOpen} onOpenChange={(o) => { if (!o) onHelp(false); }}>
+        <DialogContent className="twp dark" ref={hideUnnamedIcons} aria-describedby="shortcuts-intro">
+          <DialogHeader>
+            <DialogTitle>Keyboard shortcuts</DialogTitle>
+            <DialogDescription id="shortcuts-intro">Work while the graph has the focus, not while you type in a field.</DialogDescription>
+          </DialogHeader>
           <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 3, rowGap: 1, m: 0 }}>
             {SHORTCUTS.map((s) => (
               <Box key={s.action} sx={{ display: 'contents' }}>
