@@ -234,3 +234,29 @@ test.describe('Hover card', () => {
     expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
   });
 });
+
+test.describe('Legend groups', () => {
+  test('a chip hides a group, the URL keeps it across a reload, and it can be shown again', async ({ page }) => {
+    await open(page, '?type=Malware');
+    const list = page.getByRole('list', { name: 'Graph types' });
+    const chips = page.getByRole('list', { name: 'Groups' });
+    await expect(list.getByRole('button', { name: 'Intrusion Set', exact: true })).toHaveCount(1);
+    await chips.getByRole('button', { name: /^Threats \(\d+\)$/ }).click();
+    await expect(list.getByRole('button', { name: 'Intrusion Set', exact: true })).toHaveCount(0);
+    await expect(list.getByRole('button', { name: 'Malware', exact: true })).toHaveCount(1); // the centre stays
+    await expect(page).toHaveURL(/hide=threats/);
+    await page.reload();
+    await expect(page.getByTestId('canvas-graph')).toHaveAttribute('data-ready', 'true');
+    await expect(list.getByRole('button', { name: 'Intrusion Set', exact: true })).toHaveCount(0);
+    await expect(chips.getByRole('button', { name: /^Threats/ })).toHaveAttribute('aria-pressed', 'false');
+    await chips.getByRole('button', { name: /^Threats/ }).click();
+    await expect(list.getByRole('button', { name: 'Intrusion Set', exact: true })).toHaveCount(1);
+    await expect(page).not.toHaveURL(/hide=/);
+  });
+
+  test('the legend has no serious accessibility problem with a group hidden', async ({ page }) => {
+    await open(page, '?type=Malware&hide=arsenal');
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  });
+});
