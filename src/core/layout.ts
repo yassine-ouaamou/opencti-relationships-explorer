@@ -36,12 +36,73 @@ export function radialLayout(center: string, ids: string[], opts: RadialOptions)
     lists[best]!.push(id);
     left[best]!--;
   });
+  // Rings are placed one after the other. Each ring is turned by the fraction of a step that keeps its nodes
+  // furthest from the links already there (centre to each earlier node) and from the straight line down from the centre,
+  // where the Containers strip is joined. So no node sits on a link it does not belong to.
+  const placed: Point[] = [];
   lists.forEach((list, ri) => {
     const { rx, ry } = ringShape(ri);
+    const at = (k: number, shift: number): Point => {
+      const angle = -Math.PI / 2 + (2 * Math.PI * (k + shift)) / list.length;
+      return { x: rx * Math.cos(angle), y: ry * Math.sin(angle) };
+    };
+    let best = 0, bestClear = -1;
+    for (let o = 0; o < OFFSETS; o++) {
+      const shift = o / OFFSETS;
+      const pts = list.map((_, k) => at(k, shift));
+      const clear = Math.min(...pts.map((p) => Math.min(
+        p.y > 0 ? Math.abs(p.x) : Infinity, // the line down to the Containers strip
+        ...placed.map((q) => distToSegment(q, ZERO, p)), // an earlier node on the link to this one
+        ...placed.map((q) => distToSegment(p, ZERO, q)), // this node on the link to an earlier one
+      )));
+      if (clear > bestClear + 1e-6) { bestClear = clear; best = shift; }
+    }
+    // Then nudge each node a little along its ring (keeping the ring order) to get further from any link it is near.
+    const step = (2 * Math.PI) / list.length;
+    const angles = list.map((_, k) => -Math.PI / 2 + step * (k + best));
+    const pos = (a: number): Point => ({ x: rx * Math.cos(a), y: ry * Math.sin(a) });
+    const clearOf = (a: number, mine: Point[]): number => {
+      const p = pos(a);
+      return Math.min(
+        p.y > 0 ? Math.abs(p.x) : Infinity,
+        ...placed.map((q) => Math.min(distToSegment(q, ZERO, p), distToSegment(p, ZERO, q))),
+        ...mine.map((q) => distToSegment(q, ZERO, p)),
+      );
+    };
+    if (ri > 0) {
+      for (let pass = 0; pass < 2; pass++) {
+        angles.forEach((a0, k) => {
+          const others = angles.filter((_, j) => j !== k).map(pos);
+          let bestA = a0, bestC = clearOf(a0, others);
+          for (let d = -NUDGE_STEPS; d <= NUDGE_STEPS; d++) {
+            const a = a0 + (d / NUDGE_STEPS) * step * 0.35;
+            const p = pos(a);
+            // Never move into a neighbour's box (nodes stay NODE_H + gap apart in height or a node width apart across).
+            if (others.some((q) => Math.abs(q.x - p.x) < opts.nodeWidth + 12 && Math.abs(q.y - p.y) < NODE_GAP_Y)) continue;
+            const c = clearOf(a, others);
+            if (c > bestC + 1e-6) { bestC = c; bestA = a; }
+          }
+          angles[k] = bestA;
+        });
+      }
+    }
     list.forEach((id, k) => {
-      const angle = -Math.PI / 2 + (2 * Math.PI * (k + (ri % 2 ? 0.5 : 0))) / list.length;
-      out.set(id, { x: rx * Math.cos(angle), y: ry * Math.sin(angle) });
+      const p = pos(angles[k]!);
+      out.set(id, p);
+      placed.push(p);
     });
   });
   return out;
+}
+
+const OFFSETS = 24;
+const NUDGE_STEPS = 8;
+const NODE_GAP_Y = 36 + 12;
+const ZERO: Point = { x: 0, y: 0 };
+
+/** Distance from a point to a straight segment. */
+export function distToSegment(p: Point, a: Point, b: Point): number {
+  const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+  const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0;
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }
