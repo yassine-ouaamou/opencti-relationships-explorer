@@ -34,10 +34,11 @@ export function paintArrowhead(ctx: CanvasRenderingContext2D, tip: Point, angle:
 }
 
 /** Line (dashed for nested references) and arrowheads. The line stops short of the arrowhead so the tip sits on the ring. */
-export function paintLink(ctx: CanvasRenderingContext2D, link: DrawnLink, hot: boolean, scale: number): void {
+export function paintLink(ctx: CanvasRenderingContext2D, link: DrawnLink, hot: boolean, scale: number, fade = 1): void {
   const { edge, path, loop } = link;
   const color = hot ? LINK_HOT : LINK_COLOR;
   ctx.save();
+  ctx.globalAlpha = fade;
   ctx.strokeStyle = color; ctx.lineWidth = (hot ? 2.2 : 1.4) / Math.max(1, Math.min(scale, 1.5));
   if (edge.dashed) ctx.setLineDash([6, 4]);
   ctx.beginPath();
@@ -53,11 +54,13 @@ export function paintLink(ctx: CanvasRenderingContext2D, link: DrawnLink, hot: b
   ctx.setLineDash([]);
   ctx.restore();
   const size = Math.min(14, Math.max(ARROW, 9 / scale)); // stays visible when zoomed out
+  ctx.save(); ctx.globalAlpha = fade;
   if (loop && edge.arrowEnd) paintArrowhead(ctx, loop.end, loop.endAngle, color, size);
   if (path) {
     if (edge.arrowEnd) paintArrowhead(ctx, path.end, path.endAngle, color, size);
     if (edge.arrowStart) paintArrowhead(ctx, path.start, path.startAngle, color, size);
   }
+  ctx.restore();
 }
 
 const LABEL_PAD = 3;

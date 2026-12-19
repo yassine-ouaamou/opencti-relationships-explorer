@@ -58,3 +58,10 @@ test('use case on canvas: FIMI', async ({ page }) => {
   await page.waitForTimeout(300);
   await expect(page).toHaveScreenshot('canvas-usecase-fimi.png', { maxDiffPixelRatio: 0.002 });
 });
+
+test('focus mode on canvas: Malware, Tool focused', async ({ page }) => {
+  await open(page, 'canvas', '?type=Malware');
+  await page.getByRole('list', { name: 'Graph types' }).getByRole('button', { name: 'Tool', exact: true }).focus();
+  await page.waitForTimeout(400);
+  await expect(page).toHaveScreenshot('canvas-focus-malware-tool.png', { maxDiffPixelRatio: 0.002 });
+});

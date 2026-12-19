@@ -16,16 +16,16 @@ export function labelFont(scale: number): string {
 }
 
 /** Tinted disc, ring in the group colour, icon, label under the node. Selected nodes get a white halo. */
-export function paintNode(ctx: CanvasRenderingContext2D, { x, y, node }: CanvasNode, scale: number, glyph: Path2D[]): void {
+export function paintNode(ctx: CanvasRenderingContext2D, { x, y, node }: CanvasNode, scale: number, glyph: Path2D[], fade = 1): void {
   if (node.kind === 'strip') return paintStrip(ctx, { x, y, node }, scale);
   const r = NODE_RADIUS;
   ctx.save();
   if (node.selected) {
     ctx.beginPath(); ctx.arc(x, y, r + 5, 0, Math.PI * 2);
-    ctx.strokeStyle = HALO; ctx.globalAlpha = 0.35; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = HALO; ctx.globalAlpha = 0.35 * fade; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = fade;
   }
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.globalAlpha = 0.2; ctx.fillStyle = node.color; ctx.fill(); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.2 * fade; ctx.fillStyle = node.color; ctx.fill(); ctx.globalAlpha = fade;
   ctx.strokeStyle = node.selected ? HALO : node.color; ctx.lineWidth = node.selected ? 2.5 : 1.5;
   if (node.kind === 'any') ctx.setLineDash([4, 3]);
   ctx.stroke(); ctx.setLineDash([]);
@@ -37,6 +37,7 @@ export function paintNode(ctx: CanvasRenderingContext2D, { x, y, node }: CanvasN
   ctx.restore();
 
   ctx.save();
+  ctx.globalAlpha = fade;
   ctx.font = labelFont(scale); ctx.fillStyle = LABEL_COLOR; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillText(node.label, x, y + r + 4);
   ctx.restore();
